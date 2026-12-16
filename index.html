@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مؤسسة نقش الفخار</title>
+<meta name="claude:search" content="موقع تعريفي لمؤسسة نقش الفخار للأواني المنزلية المصنوعة من الألمنيوم. يعرض رؤية المؤسسة ورسالتها وشعارها، وتشكيلة المنتجات، ومزايا الألمنيوم ونصائح العناية بالأواني. تصميم عربي من اليمين إلى اليسار بلون مرجاني ورسوم لأوانٍ فضية لامعة، يشبه صفحة هبوط لمتجر أدوات مطبخ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1c1416);
+--ink:light-dark(#2b1b1e,#f6ecec);
+--soft:light-dark(#6d5a5d,#c9b6b8);
+--coral:#e8606a;
+--coral2:light-dark(#fbe3e3,#2e1d20);
+--plum:light-dark(#6b1f33,#ffb3ba);
+--alu:light-dark(#eef0f3,#262022);
+--line:light-dark(#ecdcdc,#3a2a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi",Tajawal,sans-serif;line-height:1.2;margin:0}
+h2{font-size:clamp(30px,4.4vw,46px)}
+h3{font-size:21px}
+p{margin:0}
+a{color:inherit}
+img,svg{max-width:100%;display:block}
+.band{padding-block:clamp(48px,7vw,100px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;gap:20px;padding:8px max(5vw,16px);max-width:none}
+.plate{background:#fff;border-radius:12px;padding:4px 10px}
+.plate img{height:46px;width:auto}
+nav{display:flex;gap:4px;margin-inline-start:auto;white-space:nowrap}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:500;font-size:16px}
+nav a:hover,nav a:focus-visible{background:var(--coral2);color:var(--plum);outline:none}
+nav a.cta{background:var(--coral);color:#fff}
+#mb{display:none;margin-inline-start:auto;width:48px;height:48px;border-radius:14px;background:var(--coral2);color:var(--plum);place-items:center;padding:0}
+#mb svg{width:26px;height:26px}
+#mb .x{display:none}header.open #mb .x{display:block}header.open #mb .m{display:none}
+@media(max-width:1060px){
+ #mb{display:grid}
+ header .in{flex-wrap:wrap;padding-block:10px}
+ nav{display:none;width:100%;margin:0;flex-direction:column;gap:2px;padding:6px 0 4px;white-space:normal}
+ header.open nav{display:flex}
+ nav a{padding:13px 16px;font-size:17px;border-radius:14px}
+ nav a.cta{text-align:center;margin-top:6px}
+}
+
+/* hero */
+.hero{background:var(--coral);color:#fff;position:relative;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.4vw,58px);line-height:1.15}
+.hero .lead{font-size:clamp(18px,2vw,21px);margin-top:18px;max-width:34em;opacity:.95}
+.hero .tag{display:inline-block;background:#fff;color:#b8343f;font-weight:700;padding:6px 16px;border-radius:999px;margin-bottom:20px;font-size:16px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid #fff}
+.btn.w{background:#fff;color:#b8343f}
+.btn:focus-visible{outline:3px solid #2b1b1e;outline-offset:2px}
+.hero .art{aspect-ratio:1.2}
+.hero .art svg{width:100%;height:100%}
+.orn{position:absolute;inset:auto 0 0 0;height:22px;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(255,255,255,.35) 14px 16px)}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .art{order:-1;max-width:520px}}
+
+/* slogan strip */
+.slogan{background:var(--plum);color:var(--bg);text-align:center;padding:26px max(5vw,16px);font-family:"Reem Kufi",sans-serif;font-size:clamp(20px,2.8vw,30px)}
+
+/* about */
+.about .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center}
+.about p{color:var(--soft);margin-top:16px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.figs div{border-top:3px solid var(--coral);padding-top:10px}
+.figs b{display:block;font-family:"Reem Kufi";font-size:24px;color:var(--plum)}
+.figs span{font-size:15px;color:var(--soft)}
+@media(max-width:760px){.about .in{grid-template-columns:minmax(0,1fr)}}
+
+/* vision mission */
+.vm{background:var(--coral2)}
+.vm .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,32px);margin-top:36px}
+.card{background:var(--bg);border-radius:24px;padding:clamp(24px,3.5vw,44px);position:relative;overflow:hidden}
+.card .ic{width:64px;height:64px;border-radius:18px;background:var(--coral);display:grid;place-items:center;margin-bottom:18px}
+.card .ic svg{width:34px;height:34px}
+.card h3{font-size:clamp(24px,2.6vw,30px);color:var(--plum)}
+.card p{margin-top:12px;font-size:18px}
+.card ul{margin:18px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.card li{background:var(--coral2);color:var(--plum);border-radius:999px;padding:4px 14px;font-size:15px;font-weight:500}
+@media(max-width:760px){.vm .grid{grid-template-columns:minmax(0,1fr)}}
+.sub{color:var(--soft);margin-top:10px;max-width:44em}
+
+/* products */
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,26px);margin-top:36px}
+.prod{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg)}
+.prod .pic{background:var(--alu);aspect-ratio:1.45;display:grid;place-items:center;padding:14px}
+.prod .pic svg{width:82%;height:100%}
+.prod .tx{padding:18px 20px 22px}
+.prod p{color:var(--soft);font-size:16px;margin-top:6px}
+@media(max-width:900px){.prods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.prods{grid-template-columns:minmax(0,1fr)}}
+
+/* why */
+.why{background:var(--ink);color:var(--bg)}
+.why .sub{color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,28px);margin-top:40px}
+.feat svg{width:52px;height:52px;margin-bottom:14px}
+.feat h3{color:#ff9aa1}
+.feat p{margin-top:8px;font-size:16px;opacity:.85}
+@media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* care steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;counter-reset:s}
+.step{padding:0 0 0 18px;position:relative}
+.step .n{width:46px;height:46px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;position:relative;z-index:1}
+.step::before{content:"";position:absolute;top:22px;right:46px;left:0;height:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step h3{margin-top:14px;font-size:19px}
+.step p{color:var(--soft);font-size:16px;margin-top:6px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr);gap:22px}.step{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:16px;padding:0}.step::before{display:none}.step h3{margin-top:8px}.step p{grid-column:2}}
+
+/* contact */
+.contact{background:var(--coral);color:#fff}
+.contact .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.contact p{margin-top:12px;opacity:.95}
+form{background:var(--bg);color:var(--ink);border-radius:24px;padding:clamp(20px,3vw,34px);display:grid;gap:14px}
+label{font-weight:500;font-size:15px;display:grid;gap:6px}
+input,textarea,select{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--alu);color:var(--ink);min-height:48px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+textarea{min-height:110px;resize:vertical}
+button{font:inherit;font-weight:700;min-height:50px;border:0;border-radius:999px;background:var(--plum);color:var(--bg);cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+#ok{display:none;background:var(--coral2);color:var(--plum);border-radius:12px;padding:12px 14px;font-size:15px}
+.info{display:grid;gap:12px;margin-top:26px}
+.info div{background:rgba(255,255,255,.16);border-radius:16px;padding:14px 18px}
+.info b{display:block;font-size:15px;opacity:.85;font-weight:500}
+@media(max-width:760px){.contact .in{grid-template-columns:minmax(0,1fr)}}
+
+footer{background:var(--bg);text-align:center;padding:36px 16px;color:var(--soft);font-size:15px}
+footer .plate{display:inline-block;margin-bottom:12px}
+footer .plate img{height:60px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="al" x1="0" x2="1"><stop offset="0" stop-color="#8f969e"/><stop offset=".28" stop-color="#f4f6f8"/><stop offset=".55" stop-color="#c3c9cf"/><stop offset="1" stop-color="#7c838b"/></linearGradient>
+<linearGradient id="al2" x1="0" x2="1"><stop offset="0" stop-color="#a3a9b0"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa1a8"/></linearGradient>
+<linearGradient id="dk" x1="0" x2="1"><stop offset="0" stop-color="#3b2a2d"/><stop offset=".5" stop-color="#6a5357"/><stop offset="1" stop-color="#2e2023"/></linearGradient>
+<linearGradient id="in" y1="0" y2="1"><stop offset="0" stop-color="#5e646b"/><stop offset="1" stop-color="#b8bec5"/></linearGradient>
+</defs>
+</svg>
+
+<header>
+  <div class="in">
+    <a class="plate" href="#top" aria-label="الرئيسية"><img src="logo.png" alt="شعار مؤسسة نقش الفخار للأواني المنزلية"></a>
+    <button id="mb" type="button" aria-expanded="false" aria-controls="nv" aria-label="القائمة"><svg class="m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <nav id="nv" aria-label="أقسام الموقع">
+      <a href="#about">من نحن</a>
+      <a href="#vision">الرؤية والرسالة</a>
+      <a href="#products">منتجاتنا</a>
+      <a href="#why">لماذا الألمنيوم</a>
+      <a href="#care">العناية</a>
+      <a class="cta" href="#contact">تواصل معنا</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero band">
+  <div class="in">
+    <div>
+      <span class="tag">مؤسسة نقش الفخار للأواني المنزلية</span>
+      <h1>جودة تليق بمنزلك، وأناقة تلامس تفاصيلك</h1>
+      <p class="lead">أوانٍ منزلية من الألمنيوم تجمع بين المتانة والخفة والتصميم الأنيق، لتكون رفيقة مطبخك كل يوم ولمسة تميّز على مائدتك.</p>
+      <div class="btns">
+        <a class="btn w" href="#products">تصفّح المنتجات</a>
+        <a class="btn" href="#vision">تعرّف علينا</a>
+      </div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 600 500" role="img" aria-label="رسم لمجموعة أوانٍ من الألمنيوم: قدر كبير وإبريق ومقلاة وصينية">
+        <!-- backdrop shapes -->
+        <circle cx="330" cy="235" r="215" fill="#fff" opacity=".14"/>
+        <circle cx="330" cy="235" r="160" fill="#fff" opacity=".12"/>
+        <!-- table -->
+        <ellipse cx="300" cy="440" rx="290" ry="42" fill="#b8343f" opacity=".55"/>
+        <!-- tray back -->
+        <ellipse cx="300" cy="420" rx="250" ry="34" fill="#7c838b"/>
+        <ellipse cx="300" cy="414" rx="250" ry="34" fill="url(#al2)"/>
+        <ellipse cx="300" cy="414" rx="218" ry="25" fill="#d9dde1"/>
+        <ellipse cx="300" cy="414" rx="218" ry="25" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>
+        <!-- big pot -->
+        <g>
+          <ellipse cx="250" cy="402" rx="135" ry="22" fill="#4a3236" opacity=".3"/>
+          <path d="M120 210 h260 v170 q0 26 -26 26 h-208 q-26 0 -26 -26z" fill="url(#al)"/>
+          <rect x="120" y="250" width="260" height="10" fill="#fff" opacity=".35"/>
+          <path d="M120 360 h260" stroke="#6f767e" stroke-width="2" opacity=".5"/>
+          <!-- handles -->
+          <path d="M120 238 q-38 0 -38 22 q0 20 38 18" fill="none" stroke="#6f767e" stroke-width="12" stroke-linecap="round"/>
+          <path d="M380 238 q38 0 38 22 q0 20 -38 18" fill="none" stroke="#6f767e" stroke-width="12" stroke-linecap="round"/>
+          <!-- lid -->
+          <ellipse cx="250" cy="210" rx="138" ry="24" fill="#8a9199"/>
+          <path d="M112 206 q138 -78 276 0 q-138 26 -276 0z" fill="url(#al2)"/>
+          <ellipse cx="250" cy="160" rx="30" ry="9" fill="#3b2a2d"/>
+          <rect x="226" y="146" width="48" height="16" rx="8" fill="url(#dk)"/>
+          <!-- engraved pattern band -->
+          <g fill="none" stroke="#e8606a" stroke-width="3" opacity=".85">
+            <path d="M140 300 l20 -16 l20 16 l20 -16 l20 16 l20 -16 l20 16 l20 -16 l20 16 l20 -16 l20 16 l20 -16 l20 16 l20 -16 l20 16"/>
+            <path d="M140 318 h220"/>
+          </g>
+        </g>
+        <!-- kettle -->
+        <g>
+          <ellipse cx="470" cy="402" rx="78" ry="14" fill="#4a3236" opacity=".3"/>
+          <path d="M408 400 q-14 -110 62 -122 q76 12 62 122z" fill="url(#al)"/>
+          <path d="M418 300 q-60 -10 -82 -58 l14 -6 q22 36 72 46z" fill="url(#al2)"/>
+          <ellipse cx="470" cy="280" rx="34" ry="9" fill="#8a9199"/>
+          <ellipse cx="470" cy="266" rx="10" ry="8" fill="url(#dk)"/>
+          <path d="M440 282 q30 -70 60 0" fill="none" stroke="url(#dk)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M422 360 q48 10 96 0" fill="none" stroke="#e8606a" stroke-width="3"/>
+        </g>
+        <!-- pan front -->
+        <g>
+          <ellipse cx="170" cy="436" rx="112" ry="16" fill="#4a3236" opacity=".35"/>
+          <path d="M70 405 q100 52 200 0 l-8 22 q-92 38 -184 0z" fill="url(#al)"/>
+          <ellipse cx="170" cy="405" rx="100" ry="22" fill="#6f767e"/>
+          <ellipse cx="170" cy="407" rx="88" ry="16" fill="url(#in)"/>
+          <path d="M268 404 l120 -26 q12 -2 14 8 q2 10 -10 13 l-120 22z" fill="url(#dk)"/>
+          <circle cx="392" cy="386" r="3" fill="#e8606a"/>
+        </g>
+        <!-- sparkle -->
+        <g fill="#fff">
+          <path d="M175 228 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 l12 -4z"/>
+          <path d="M455 312 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/>
+          <path d="M520 120 l4 11 l11 4 l-11 4 l-4 11 l-4 -11 l-11 -4 l11 -4z" opacity=".8"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="orn" aria-hidden="true"></div>
+</section>
+
+<div class="slogan">«نقش الفخار.. جودة تليق بمنزلك، وأناقة تلامس تفاصيلك»</div>
+
+<section class="band about" id="about">
+  <div class="in">
+    <div>
+      <h2>من نحن</h2>
+      <p>مؤسسة نقش الفخار متخصصة في الأواني المنزلية المصنوعة من الألمنيوم. نختار منتجاتنا بعناية لتجمع بين الجودة العالية والتصميم الأنيق والاستخدام العملي، لأن المطبخ قلب البيت، والأواني الجيدة تجعل كل وجبة تجربة أجمل.</p>
+      <p>من قدور الطبخ اليومية إلى صواني التقديم في المناسبات، نحرص على أن تجد في تشكيلتنا ما يناسب ذوقك واحتياج منزلك، بقيمة عادلة وتجربة تسوق مريحة.</p>
+      <div class="figs">
+        <div><b>الجودة</b><span>خامات متينة تدوم طويلًا</span></div>
+        <div><b>الأناقة</b><span>تصاميم تزيّن مطبخك</span></div>
+        <div><b>العملية</b><span>خفيفة وسهلة الاستخدام</span></div>
+      </div>
+    </div>
+    <svg viewBox="0 0 520 400" role="img" aria-label="رسم لرف مطبخ عليه قدور وصحون من الألمنيوم">
+      <rect x="0" y="0" width="520" height="400" rx="28" fill="var(--coral2)"/>
+      <circle cx="400" cy="90" r="60" fill="var(--coral)" opacity=".22"/>
+      <!-- shelves -->
+      <rect x="40" y="170" width="440" height="12" rx="4" fill="#b98a6b"/>
+      <rect x="40" y="320" width="440" height="12" rx="4" fill="#b98a6b"/>
+      <!-- plates standing -->
+      <g>
+        <circle cx="110" cy="112" r="56" fill="url(#al2)"/><circle cx="110" cy="112" r="40" fill="#d9dde1"/><circle cx="110" cy="112" r="40" fill="none" stroke="#e8606a" stroke-width="3" stroke-dasharray="6 6"/>
+        <circle cx="190" cy="124" r="44" fill="url(#al)"/><circle cx="190" cy="124" r="30" fill="#cfd4d9"/>
+      </g>
+      <!-- stacked pots top -->
+      <g>
+        <path d="M270 120 h120 v44 q0 6 -6 6 h-108 q-6 0 -6 -6z" fill="url(#al)"/>
+        <path d="M282 84 h96 v36 h-96z" fill="url(#al2)"/>
+        <ellipse cx="330" cy="84" rx="48" ry="8" fill="#8a9199"/>
+        <path d="M270 140 h120" stroke="#e8606a" stroke-width="3"/>
+      </g>
+      <!-- jug -->
+      <g><path d="M420 168 q-12 -70 30 -86 q42 16 30 86z" fill="url(#al)"/><path d="M478 104 q22 4 18 30 q-4 20 -18 18" fill="none" stroke="#7c838b" stroke-width="8"/></g>
+      <!-- bottom shelf: pans and tray -->
+      <g>
+        <path d="M60 290 q70 34 140 0 l-6 24 q-64 22 -128 0z" fill="url(#al)"/>
+        <ellipse cx="130" cy="290" rx="70" ry="14" fill="url(#in)"/>
+        <rect x="200" y="282" width="80" height="12" rx="6" fill="url(#dk)"/>
+        <ellipse cx="380" cy="300" rx="100" ry="20" fill="url(#al2)"/>
+        <ellipse cx="380" cy="298" rx="82" ry="13" fill="#d4d8dd"/>
+        <path d="M350 270 q30 -30 60 0" fill="none" stroke="#7c838b" stroke-width="6"/>
+      </g>
+      <!-- legs -->
+      <rect x="60" y="332" width="10" height="50" fill="#a07457"/><rect x="450" y="332" width="10" height="50" fill="#a07457"/>
+    </svg>
+  </div>
+</section>
+
+<section class="band vm" id="vision">
+  <div class="in">
+    <h2>رؤيتنا ورسالتنا</h2>
+    <p class="sub">بوصلة واضحة توجّه كل منتج نقدّمه، وكل خدمة نحرص عليها.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>رؤية مؤسسة نقش الفخار</h3>
+        <p>أن نكون وجهة رائدة في تقديم الأواني المنزلية المصنوعة من الألمنيوم، من خلال توفير منتجات تجمع بين الجودة العالية، والتصاميم الأنيقة، والعملية؛ لنضيف لمسة من التميز إلى كل منزل.</p>
+        <ul><li>الريادة</li><li>الجودة العالية</li><li>التصاميم الأنيقة</li><li>العملية</li></ul>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></div>
+        <h3>رسالة مؤسسة نقش الفخار</h3>
+        <p>نسعى إلى توفير تشكيلة متنوعة من الأواني المنزلية المصنوعة من الألمنيوم، تتميز بالجودة والمتانة والتصاميم الجذابة، مع الحرص على تلبية احتياجات العملاء وتقديم تجربة تسوق مميزة تجمع بين القيمة والجمال والعملية.</p>
+        <ul><li>تشكيلة متنوعة</li><li>المتانة</li><li>رضا العملاء</li><li>القيمة والجمال</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="products">
+  <div class="in">
+    <h2>تشكيلة منتجاتنا</h2>
+    <p class="sub">أوانٍ من الألمنيوم لكل خطوة في مطبخك، من التحضير إلى التقديم.</p>
+    <div class="prods" id="plist"></div>
+  </div>
+</section>
+
+<section class="band why" id="why">
+  <div class="in">
+    <h2>لماذا الألمنيوم؟</h2>
+    <p class="sub">خامة يعتمد عليها الطهاة في البيوت والمطابخ حول العالم، لأسباب عملية واضحة.</p>
+    <div class="feats" id="flist"></div>
+  </div>
+</section>
+
+<section class="band" id="care">
+  <div class="in">
+    <h2>نصائح للعناية بأوانيك</h2>
+    <p class="sub">خطوات بسيطة تحافظ على لمعان أواني الألمنيوم وعمرها الطويل.</p>
+    <div class="steps" id="slist"></div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="in">
+    <div>
+      <h2>تواصل معنا</h2>
+      <p>يسعدنا استقبال استفساراتكم وطلباتكم، ومساعدتكم في اختيار الأواني المناسبة لمنزلكم.</p>
+      <div class="info">
+        <div><b>رقم الجوال</b>يُضاف لاحقًا</div>
+        <div><b>البريد الإلكتروني</b>يُضاف لاحقًا</div>
+        <div><b>العنوان</b>يُضاف لاحقًا</div>
+      </div>
+    </div>
+    <form id="f">
+      <label for="nm">الاسم<input id="nm" name="nm" autocomplete="name" required></label>
+      <label for="ph">رقم الجوال<input id="ph" name="ph" type="tel" inputmode="tel" autocomplete="tel"></label>
+      <label for="tp">نوع الطلب
+        <select id="tp" name="tp"><option>استفسار عن منتج</option><option>طلب شراء</option><option>طلب جملة</option><option>ملاحظة أو اقتراح</option></select>
+      </label>
+      <label for="ms">رسالتك<textarea id="ms" name="ms" required></textarea></label>
+      <button type="submit">إرسال</button>
+      <p id="ok" role="status">شكرًا لك! هذا نموذج تجريبي ولم تُرسل الرسالة بعد. سيعمل الإرسال بعد ربط الموقع بوسيلة تواصل المؤسسة.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="plate"><img src="logo.png" alt="شعار مؤسسة نقش الفخار"></div>
+  <p>مؤسسة نقش الفخار للأواني المنزلية — جودة تليق بمنزلك، وأناقة تلامس تفاصيلك</p>
+  <p id="yr"></p>
+</footer>
+
+<script>
+{
+const P=[
+ ['قدور الطبخ','قدور بأحجام متعددة لطبخ يومي سريع وتوزيع متساوٍ للحرارة.',
+  '<path d="M30 60 h140 v70 q0 14 -14 14 h-112 q-14 0 -14 -14z" fill="url(#al)"/><path d="M30 60 q-20 0 -20 12 q0 10 20 10 M170 60 q20 0 20 12 q0 10 -20 10" fill="none" stroke="#6f767e" stroke-width="7" stroke-linecap="round"/><ellipse cx="100" cy="60" rx="74" ry="12" fill="#8a9199"/><path d="M26 58 q74 -44 148 0 q-74 14 -148 0z" fill="url(#al2)"/><rect x="88" y="26" width="24" height="9" rx="4" fill="url(#dk)"/><path d="M40 100 h120" stroke="#e8606a" stroke-width="3"/>'],
+ ['المقالي','مقالٍ خفيفة الوزن بمقابض مريحة، مثالية للقلي والتحمير.',
+  '<path d="M14 80 q66 40 132 0 l-6 20 q-60 26 -120 0z" fill="url(#al)"/><ellipse cx="80" cy="80" rx="66" ry="16" fill="#6f767e"/><ellipse cx="80" cy="82" rx="56" ry="11" fill="url(#in)"/><path d="M144 80 l46 -14 q8 -2 9 5 q1 6 -7 8 l-46 12z" fill="url(#dk)"/>'],
+ ['صواني التقديم','صوانٍ منقوشة تضيف حضورًا أنيقًا لمائدة الضيافة.',
+  '<ellipse cx="100" cy="92" rx="92" ry="34" fill="#7c838b"/><ellipse cx="100" cy="88" rx="92" ry="34" fill="url(#al2)"/><ellipse cx="100" cy="88" rx="74" ry="24" fill="#d9dde1"/><ellipse cx="100" cy="88" rx="56" ry="16" fill="none" stroke="#e8606a" stroke-width="3" stroke-dasharray="7 5"/><ellipse cx="100" cy="88" rx="30" ry="8" fill="none" stroke="#e8606a" stroke-width="2"/>'],
+ ['الأباريق والغلايات','لتحضير الشاي والقهوة والماء الساخن بسرعة وسهولة.',
+  '<path d="M70 140 q-12 -86 40 -96 q52 10 40 96z" fill="url(#al)"/><path d="M76 72 q-40 -6 -56 -40 l10 -4 q16 26 50 34z" fill="url(#al2)"/><ellipse cx="110" cy="44" rx="24" ry="6" fill="#8a9199"/><ellipse cx="110" cy="34" rx="7" ry="6" fill="url(#dk)"/><path d="M146 66 q30 6 26 34 q-4 22 -22 22" fill="none" stroke="url(#dk)" stroke-width="8" stroke-linecap="round"/><path d="M76 110 q34 8 68 0" fill="none" stroke="#e8606a" stroke-width="3"/>'],
+ ['صحون وأوعية','صحون وأوعية للتحضير والتقديم، سهلة التنظيف والتخزين.',
+  '<path d="M20 70 q80 70 160 0z" fill="url(#al)"/><ellipse cx="100" cy="70" rx="80" ry="14" fill="url(#in)"/><path d="M50 118 q50 40 100 0z" fill="url(#al2)"/><ellipse cx="100" cy="118" rx="50" ry="9" fill="#9aa1a8"/><path d="M40 82 q60 22 120 0" fill="none" stroke="#e8606a" stroke-width="3"/>'],
+ ['الأطقم المتكاملة','أطقم منسّقة بقطع متناسقة، هدية مثالية لكل منزل جديد.',
+  '<path d="M20 70 h86 v56 q0 10 -10 10 h-66 q-10 0 -10 -10z" fill="url(#al)"/><ellipse cx="63" cy="70" rx="45" ry="8" fill="url(#al2)"/><path d="M96 96 h80 v36 q0 8 -8 8 h-64 q-8 0 -8 -8z" fill="url(#al)"/><ellipse cx="136" cy="96" rx="42" ry="7" fill="url(#al2)"/><path d="M120 52 h50 v32 q0 6 -6 6 h-38 q-6 0 -6 -6z" fill="url(#al)"/><ellipse cx="145" cy="52" rx="27" ry="5" fill="url(#al2)"/><path d="M26 100 h74 M104 116 h64" stroke="#e8606a" stroke-width="3"/>']
+];
+document.getElementById('plist').innerHTML=P.map(([t,d,s])=>`<article class="prod"><div class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">${s}</svg></div><div class="tx"><h3>${t}</h3><p>${d}</p></div></article>`).join('');
+
+const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#ff9aa1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const F=[
+ ['خفيف الوزن','أخف بكثير من الحديد والفولاذ، فيسهل حمله وتحريكه وتنظيفه يوميًا.',ic('<path d="M12 3v4"/><path d="M5 9h14l-2 11H7z"/><circle cx="12" cy="5" r="2"/>')],
+ ['توصيل ممتاز للحرارة','يسخن بسرعة ويوزّع الحرارة بالتساوي، فينضج الطعام بشكل متجانس.',ic('<path d="M8 3c0 3 3 3 3 6s-3 3-3 6"/><path d="M13 3c0 3 3 3 3 6s-3 3-3 6"/><path d="M4 19h16"/>')],
+ ['متانة طويلة','يتحمّل الاستخدام اليومي ولا يصدأ، ليبقى معك لسنوات.',ic('<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>')],
+ ['قيمة مناسبة','جودة عملية بسعر معقول، تجمع بين الأداء الجيد والمظهر الأنيق.',ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.2 1.1-2 2.5-2s2.5.8 2.5 2-1.1 1.8-2.5 2.2-2.5 1-2.5 2.3 1.1 2 2.5 2 2.5-.8 2.5-2"/>')]
+];
+document.getElementById('flist').innerHTML=F.map(([t,d,s])=>`<div class="feat">${s}<h3>${t}</h3><p>${d}</p></div>`).join('');
+
+const S=[
+ ['الغسل بعد الاستخدام','اغسل الأواني بالماء الدافئ وسائل جلي لطيف بعد كل استخدام.'],
+ ['تجنّب الخشن','استخدم إسفنجة ناعمة، وابتعد عن السلك المعدني والمنظفات الكاشطة.'],
+ ['التجفيف الجيد','جفّف الأواني فورًا بقطعة قماش نظيفة لتحافظ على لمعانها.'],
+ ['التخزين السليم','خزّنها في مكان جاف، وضع قطعة قماش بين الأواني المتراصّة.']
+];
+document.getElementById('slist').innerHTML=S.map(([t,d],i)=>`<div class="step"><span class="n">${(i+1).toLocaleString('ar')}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+document.getElementById('yr').textContent='© '+new Date().getFullYear()+' جميع الحقوق محفوظة';
+const hd=document.querySelector('header'),mb=document.getElementById('mb');
+const tg=o=>{hd.classList.toggle('open',o);mb.setAttribute('aria-expanded',o)};
+mb.addEventListener('click',()=>tg(!hd.classList.contains('open')));
+document.getElementById('nv').addEventListener('click',e=>{if(e.target.closest('a'))tg(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')tg(false)});
+addEventListener('resize',()=>{if(innerWidth>1060)tg(false)});
+const f=document.getElementById('f');
+f.addEventListener('submit',e=>{e.preventDefault();document.getElementById('ok').style.display='block';f.reset();});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
