@@ -96,7 +96,7 @@ const shots = [
 ];
 const kit = [['chef', 'For chefs on the line'], ['fryer', 'For the deep fryer'], ['breakfast', 'For the breakfast table'], ['wok', 'For the hottest wok'], ['baking', 'For baking at home'], ['bakery', 'For bakeries, before sunrise']];
 page('', 'United Flowers | Edible oils and fats, made in Jeddah', 'United Flowers for Vegetable Oils manufactures, refines and packs edible oils and fats in Jeddah, Saudi Arabia: UniGold, Buttercup, Baker’s Street, Hanan, Linda, Saba, Lamia, Khlood, Z-light and more.', `
-<section class="pin" id="pour"><div class="stage"><canvas aria-hidden="true"></canvas>
+<section class="pin" id="pour"><div class="stage"><noscript><svg class="still" viewBox="-80 -114 160 226" aria-hidden="true"><clipPath id="dropclip"><path d="M0,-108C12,-62 72,-14 72,34A72,72 0 1 1 -72,34C-72,-14 -12,-62 0,-108Z"/></clipPath><image href="~/assets/seq/pour-w-060.webp" x="-196" y="-110" width="392" height="220.5" clip-path="url(#dropclip)"/><path d="M0,-108C12,-62 72,-14 72,34A72,72 0 1 1 -72,34C-72,-14 -12,-62 0,-108Z" fill="none" stroke="#fff" stroke-width="5"/></svg></noscript><canvas aria-hidden="true"></canvas>
 <div class="hero"><p class="ar" lang="ar">لحب الطبخ</p><h1>For the love of cooking</h1><p class="lead">Edible oils and fats, manufactured, refined and packed in Jeddah.</p></div>
 <div class="hint" aria-hidden="true"><i></i>Scroll to pour</div>
 <div class="cap"><p>It starts with a flower.</p></div><div class="cap"><p>And ends in kitchens across the MENA and Levant region.</p></div>
