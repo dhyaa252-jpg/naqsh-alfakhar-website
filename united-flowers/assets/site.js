@@ -1,7 +1,8 @@
 {
 const D=document,$=(s,r=D)=>r.querySelector(s),$$=(s,r=D)=>[...r.querySelectorAll(s)];
 const calm=D.documentElement.classList.contains('calm'),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),span=(p,a,b)=>clamp((p-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
-const base=D.documentElement.dataset.base||'';
+const base=D.documentElement.dataset.base||'',rtl=D.documentElement.dir==='rtl',S=rtl?-1:1;/* S flips sideways movement for Arabic */
+const W=rtl?{one:'الصفحة ',two:'الصفحتان ',and:' و',of:' من ',n:'الاسم',p:'الهاتف',e:'البريد الإلكتروني',ok:'يُفترض أن تطبيق البريد لديك مفتوح الآن والرسالة جاهزة. اضغط إرسال هناك لإتمامها.'}:{one:'',two:'',and:'–',of:' of ',n:'Name',p:'Phone',e:'Email',ok:'Your email app should now be open with the message ready. Press send there to finish.'};
 
 /* menu */
 const top=$('.top'),burger=$('.burger');
@@ -35,7 +36,7 @@ class Seq{
   near(i){for(let d=0;d<this.n;d++){if(this.im[i-d])return this.im[i-d];if(this.im[i+d])return this.im[i+d]}}
   draw(f,open=1){const i=Math.round(clamp(f)*(this.n-1)),k=i+'|'+open.toFixed(4);if(k===this.last)return;const m=this.near(i);const{c,w,h}=this;c.clearRect(0,0,w,h);if(!m&&this.plain)return;this.last=m?k:'';
     let x=w/2,y=h/2,box=[0,0,w,h];c.save();
-    if(open<1){const tall=w<=820;const R0=tall?Math.min(w*.44,h*.24):Math.min(w*.2,h*.36),t=open*open;const R=mix(R0,Math.hypot(w,h)*1.25,t);x=mix(tall?w*.5:w*.765,w/2,ease(open));y=mix(tall?h*.72:h*.55,h*.42,ease(open));
+    if(open<1){const tall=w<=820,short=tall&&h<740;/* small phones: leave room for the words */const R0=tall?Math.min(w*.44,h*(short?.205:.24)):Math.min(w*.2,h*.36),t=open*open;const R=mix(R0,Math.hypot(w,h)*1.25,t);x=mix(tall?w*.5:rtl?w*.235:w*.765,w/2,ease(open));y=mix(tall?h*(short?.76:.72):h*.55,h*.42,ease(open));
       const p=new Path2D(`M0,${-R*1.08}C${R*.12},${-R*.62} ${R*.72},${-R*.14} ${R*.72},${R*.34}A${R*.72},${R*.72} 0 1 1 ${-R*.72},${R*.34}C${-R*.72},${-R*.14} ${-R*.12},${-R*.62} 0,${-R*1.08}Z`);
       c.translate(x,y);c.lineWidth=R0*.075;c.strokeStyle='#fff';c.stroke(p);c.fillStyle='#f29a1f';c.fill(p);c.clip(p);c.translate(-x,-y);box=[Math.max(0,x-R*.73),Math.max(0,y-R*1.09),Math.min(w,x+R*.73),Math.min(h,y+R*1.07)];y=mix(y,h/2,open)}
     if(m){const s=Math.max(Math.max(w/m.width,h/m.height)*mix(open<1?w>820?.68:.55:1,1,open),(box[2]-box[0])/m.width,(box[3]-box[1])/m.height);const dw=m.width*s,dh=m.height*s;/* never let the clip outrun the picture */x=Math.min(box[0]+dw/2,Math.max(box[2]-dw/2,x));y=Math.min(box[1]+dh/2,Math.max(box[3]-dh/2,y));c.drawImage(m,x-dw/2,y-dh/2,dw,dh)}
@@ -60,8 +61,8 @@ if(C){cut=new Seq($('canvas',C),'cut',60,true);const st=$$('.steps>*',C),n=st.le
 
 const O=$('#oils');
 if(O&&!calm){const tr=$('.track',O),sl=$$('.slide',O),stage=$('.stage',O),pip=$('.pips i',O),n=sl.length,rgb=sl.map(s=>s.dataset.c.match(/\w\w/g).map(h=>parseInt(h,16))),im=sl.map(s=>$('img',s)),gh=sl.map(s=>$('.ghost',s));
-  pin(O,p=>{const x=p*(n-1),i=Math.min(n-2,Math.floor(x)),raw=x-i,f=ease(ease(raw)),pos=i+f;tr.style.transform=`translate3d(${-pos*100}vw,0,0)`;stage.style.background=`rgb(${rgb[i].map((c,k)=>Math.round(mix(c,rgb[i+1][k],f)))})`;pip.style.transform=`scaleX(${p})`;
-    for(let k=Math.max(0,i-1);k<Math.min(n,i+3);k++){const d=k-pos;if(im[k])im[k].style.transform=`translateX(${d*18}vw) rotate(${d*14}deg) scale(${1-Math.min(.35,Math.abs(d)*.35)})`;if(gh[k])gh[k].style.transform=`translateX(${d*-55}vw)`}});
+  pin(O,p=>{const x=p*(n-1),i=Math.min(n-2,Math.floor(x)),raw=x-i,f=ease(ease(raw)),pos=i+f;tr.style.transform=`translate3d(${-pos*100*S}vw,0,0)`;stage.style.background=`rgb(${rgb[i].map((c,k)=>Math.round(mix(c,rgb[i+1][k],f)))})`;pip.style.transform=`scaleX(${p})`;
+    for(let k=Math.max(0,i-1);k<Math.min(n,i+3);k++){const d=k-pos;if(im[k])im[k].style.transform=`translateX(${d*18*S}vw) rotate(${d*14*S}deg) scale(${1-Math.min(.35,Math.abs(d)*.35)})`;if(gh[k])gh[k].style.transform=`translateX(${d*-55*S}vw)`}});
   O.addEventListener('focusin',e=>{const k=sl.indexOf(e.target.closest('.slide'));if(k>=0&&e.target.matches(':focus-visible')){stage.scrollLeft=0;scrollTo(0,O.offsetTop+(O.offsetHeight-innerHeight)*k/(n-1))}})}
 
 const F=$('#plant');
@@ -71,7 +72,7 @@ const say=$('.say');
 if(say){say.setAttribute('aria-label',say.textContent);say.innerHTML=say.textContent.trim().split(/\s+/).map(w=>`<span aria-hidden="true">${w}</span>`).join(' ');const w=$$('span',say);if(calm)w.forEach(s=>s.style.setProperty('--o',1));else pass(say,p=>w.forEach((s,i)=>s.style.setProperty('--o',span(p,.2+.36*i/w.length,.27+.36*i/w.length).toFixed(2))))}
 if(!calm){
   $$('[data-p]').forEach(e=>pass(e,p=>e.style.setProperty('--p',(e.dataset.p==='half'?ease(span(p,.05,.5)):p).toFixed(4))));
-  $$('.strip').forEach(e=>pass(e.parentNode,p=>e.style.transform=`translate3d(${-p*Math.max(0,e.offsetWidth-innerWidth)}px,0,0)`));
+  $$('.strip').forEach(e=>pass(e.parentNode,p=>e.style.transform=`translate3d(${-p*S*Math.max(0,e.offsetWidth-innerWidth)}px,0,0)`));
 }
 const ph=$('.phero');
 
@@ -92,16 +93,16 @@ if(pour)new ResizeObserver(()=>{pour.size();kick()}).observe(pour.cv);if(cut)new
 const box=$('dialog.box');
 if(box){const all=$$('.gal button'),im=$('img',box);let k=0;const set=i=>{k=(i+all.length)%all.length;im.src=all[k].dataset.full;im.alt=$('img',all[k]).alt};
   all.forEach((b,i)=>b.addEventListener('click',()=>{set(i);box.showModal()}));$('.x',box).onclick=()=>box.close();$('.pv',box).onclick=()=>set(k-1);$('.nx',box).onclick=()=>set(k+1);
-  box.addEventListener('click',e=>{if(e.target===box)box.close()});box.addEventListener('keydown',e=>{if(e.key==='ArrowRight')set(k+1);if(e.key==='ArrowLeft')set(k-1)})}
+  box.addEventListener('click',e=>{if(e.target===box)box.close()});box.addEventListener('keydown',e=>{if(e.key==='ArrowRight')set(k+S);if(e.key==='ArrowLeft')set(k-S)})}
 
 /* catalogue flip book */
 const book=$('.book');
-if(book){const L=$$('.leaf',book),out=$('#pg');let at=0;const paint=()=>{L.forEach((l,i)=>{l.classList.toggle('t',i<at);l.classList.toggle('s',i===at||i===at-1);l.style.zIndex=i<at?i:L.length-i;if(Math.abs(i-at)<3)$$('img[data-src]',l).forEach(m=>{m.src=m.dataset.src;m.removeAttribute('data-src')})});book.classList.toggle('first',at===0);book.classList.toggle('last',at===L.length);const a=at*2,b=a+1;out.textContent=(at===0?'1':at===L.length?String(a):`${a}–${b}`)+` of ${L.length*2}`;$('#pv').disabled=at===0;$('#nx').disabled=at===L.length};
+if(book){const L=$$('.leaf',book),out=$('#pg');let at=0;const paint=()=>{L.forEach((l,i)=>{l.classList.toggle('t',i<at);l.classList.toggle('s',i===at||i===at-1);l.style.zIndex=i<at?i:L.length-i;if(Math.abs(i-at)<3)$$('img[data-src]',l).forEach(m=>{m.src=m.dataset.src;m.removeAttribute('data-src')})});book.classList.toggle('first',at===0);book.classList.toggle('last',at===L.length);const a=at*2,b=a+1;out.textContent=(at===0?W.one+1:at===L.length?W.one+a:W.two+a+W.and+b)+W.of+L.length*2;$('#pv').disabled=at===0;$('#nx').disabled=at===L.length};
   const go=d=>{at=clamp(at+d,0,L.length);const l=L[d>0?at-1:at];paint();if(l){l.style.zIndex=99;setTimeout(paint,900)}};
   L.forEach((l,i)=>l.addEventListener('click',()=>go(i<at?-1:1)));$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);D.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&at<L.length)go(1);if(e.key==='ArrowLeft'&&at>0)go(-1)});paint()}
 
 /* forms compose an email to the company, no server needed */
 $$('form[data-to]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=n=>f.elements[n].value.trim();
-  location.href=`mailto:${f.dataset.to}?subject=${encodeURIComponent(f.dataset.subject+' – '+v('your-name'))}&body=${encodeURIComponent(`${v('your-message')}\n\nName: ${v('your-name')}\nPhone: ${v('your-phone')}\nEmail: ${v('your-email')}`)}`;
-  $('output',f).textContent='Your email app should now be open with the message ready. Press send there to finish.'}));
+  location.href=`mailto:${f.dataset.to}?subject=${encodeURIComponent(f.dataset.subject+' – '+v('your-name'))}&body=${encodeURIComponent(`${v('your-message')}\n\n${W.n}: ${v('your-name')}\n${W.p}: ${v('your-phone')}\n${W.e}: ${v('your-email')}`)}`;
+  $('output',f).textContent=W.ok}));
 }

@@ -1,6 +1,7 @@
 // Builds the static site into ../united-flowers.  Usage: node build.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { brands, company as co } from './data.mjs';
+import { ar as AR, patterns } from './ar.mjs';
 const OUT = new URL('../united-flowers/', import.meta.url);
 const SITE = 'https://unitedflowers.biz/';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -11,21 +12,43 @@ const ORG = { '@context': 'https://schema.org', '@type': 'Organization', name: c
 const NAV = [['', 'Home'], ['about-story', 'About us'], null, ['catalogue', 'Catalogue'], ['careers', 'Careers'], ['gallery', 'Gallery'], ['contact-us', 'Contact us']];
 const RANGES = [['fat-range-products', 'Fat range products'], ['oil-range-products', 'Oil range products']];
 
-function page(slug, title, desc, body) {
-  const b = slug ? '../' : '', href = s => s ? `${b}${s}/` : (b || './');
+/* ---------- Arabic: every visible text and label is looked up in ar.mjs ---------- */
+const missing = new Set(), used = new Set();
+const lower = new Map(Object.keys(AR).map(k => [k.toLowerCase(), k]));
+const t = s => {
+  if (s === co.phone || s === co.fax || /^\d+ \/ \d+$/.test(s)) return `<bdi dir="ltr">${s}</bdi>`;
+  if (!/[A-Za-z]/.test(s) || s.startsWith('@@') || s === co.email) return s;
+  const k = AR[s] ? s : lower.get(s.toLowerCase());
+  if (k) { used.add(k); return AR[k]; }
+  for (const [re, fn] of patterns) { const m = s.match(re); if (m) return fn(t, ...m.slice(1)); }
+  missing.add(s); return s;
+};
+const raw = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const attr = s => esc(t(raw(s)).replace(/<[^>]+>/g, ''));
+const toArabic = html => html.split(/(<script[^]*?<\/script>|<[^>]+>)/).map((part, i) => i % 2
+  ? part.startsWith('<script') ? part : part.replace(/ (alt|aria-label|title|data-l|data-subject|content)="([^"]+)"/g, (m, n, v) => n === 'content' && !/name="description"|og:title|og:description/.test(part) ? m : ` ${n}="${attr(v)}"`)
+  : part.replace(/\S(?:[^]*\S)?/, x => t(raw(x)))).join('');
+
+// page() writes both languages: / in English, /ar/ in Arabic, with the same page addresses
+const HERO = { en: `<p class="ar" lang="ar">لحب الطبخ</p><h1>For the love of cooking</h1>`, ar: `<p class="ar" lang="en">For the love of cooking</p><h1>لحب الطبخ</h1>` };
+function page(slug, title, desc, body) { for (const lang of ['en', 'ar']) write(lang, slug, title, desc, body); }
+function write(lang, slug, title, desc, body) {
+  const isAr = lang === 'ar', p = slug ? slug + '/' : '', h = slug ? '../' : '', b = isAr ? h + '../' : h; // h: this language's home, b: the site root
+  const href = s => s ? `${h}${s}/` : (h || './'), url = l => SITE + (l === 'ar' ? 'ar/' : '') + p;
   const link = ([s, t]) => `<li><a href="${href(s)}"${s === slug ? ' aria-current="page"' : ''}>${t}</a></li>`;
-  const html = `<!doctype html>
-<html lang="en" class="calm" data-base="${b}">
+  let html = `<!doctype html>
+<html lang="${lang}" dir="${isAr ? 'rtl' : 'ltr'}" class="calm" data-base="${b}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${SITE}${slug ? slug + '/' : ''}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}assets/img/share.jpg"><meta property="og:type" content="website">
+<link rel="canonical" href="${url(lang)}">
+<link rel="alternate" hreflang="en" href="${url('en')}"><link rel="alternate" hreflang="ar" href="${url('ar')}"><link rel="alternate" hreflang="x-default" href="${url('en')}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}assets/img/share.jpg"><meta property="og:type" content="website"><meta property="og:locale" content="${isAr ? 'ar_SA' : 'en_US'}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="${b}assets/img/favicon.png">
-<link rel="preload" href="${b}assets/fonts/readex-pro-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${b}assets/fonts/readex-pro-${isAr ? 'arabic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${b}assets/site.css">
 <script>{const c=document.documentElement.classList;c.add('js');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)c.remove('calm')}</script>${slug ? '' : `\n<script type="application/ld+json">${JSON.stringify(ORG)}</script>`}
 </head>
@@ -35,12 +58,13 @@ function page(slug, title, desc, body) {
 <a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers for Vegetable Oils Co., Ltd."></a>
 <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
 <nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(n => n ? link(n) : `<li><details><summary>Products</summary><ul>${RANGES.map(link).join('')}</ul></details></li>`).join('')}</ul></nav>
+@@SWITCH@@
 </div><span class="bar" aria-hidden="true"></span></header>
 <main id="main">
-${body.replaceAll('~/', b)}
+${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/', h)}
 </main>
 <footer class="foot"><div class="wrap"><div class="g">
-<div><a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers home" style="width:auto"></a><p>We are all about bringing healthy fat and oil products from United Flowers to our customers.</p><p lang="ar">${co.ar}</p></div>
+<div><a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers home" style="width:auto"></a><p>We are all about bringing healthy fat and oil products from United Flowers to our customers.</p>@@NAME@@</div>
 <div><h2>Company</h2><ul>${[NAV[1], NAV[3], NAV[4], NAV[5], NAV[6]].map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
 <div><h2>Products</h2><ul>${RANGES.map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
 <div><h2>Find us</h2>${co.legal}<br>${co.address.join('<br>')}<br><a href="${tel(co.phone)}">${co.phone}</a><br><a href="mailto:${co.email}">${co.email}</a></div>
@@ -49,7 +73,10 @@ ${body.replaceAll('~/', b)}
 </body>
 </html>
 `;
-  const dir = new URL(slug ? slug + '/' : './', OUT); mkdirSync(dir, { recursive: true }); writeFileSync(new URL('index.html', dir), html);
+  if (isAr) html = toArabic(html);
+  html = html.replace('@@SWITCH@@', isAr ? `<a class="lang" href="${b}${p}" lang="en" hreflang="en">English</a>` : `<a class="lang" href="${b}ar/${p}" lang="ar" hreflang="ar">العربية</a>`)
+    .replace('@@NAME@@', isAr ? `<p lang="en">${co.legal}</p>` : `<p lang="ar">${co.ar}</p>`).replace('@@HERO@@', HERO[lang]);
+  const dir = new URL((isAr ? 'ar/' : '') + (p || './'), OUT); mkdirSync(dir, { recursive: true }); writeFileSync(new URL('index.html', dir), html);
 }
 
 const table = rows => {
@@ -97,7 +124,7 @@ const shots = [
 const kit = [['chef', 'For chefs on the line'], ['fryer', 'For the deep fryer'], ['breakfast', 'For the breakfast table'], ['wok', 'For the hottest wok'], ['baking', 'For baking at home'], ['bakery', 'For bakeries, before sunrise']];
 page('', 'United Flowers | Edible oils and fats, made in Jeddah', 'United Flowers for Vegetable Oils manufactures, refines and packs edible oils and fats in Jeddah, Saudi Arabia: UniGold, Buttercup, Baker’s Street, Hanan, Linda, Saba, Lamia, Khlood, Z-light and more.', `
 <section class="pin" id="pour"><div class="stage"><noscript><svg class="still" viewBox="-80 -114 160 226" aria-hidden="true"><clipPath id="dropclip"><path d="M0,-108C12,-62 72,-14 72,34A72,72 0 1 1 -72,34C-72,-14 -12,-62 0,-108Z"/></clipPath><image href="~/assets/seq/pour-w-060.webp" x="-196" y="-110" width="392" height="220.5" clip-path="url(#dropclip)"/><path d="M0,-108C12,-62 72,-14 72,34A72,72 0 1 1 -72,34C-72,-14 -12,-62 0,-108Z" fill="none" stroke="#fff" stroke-width="5"/></svg></noscript><canvas aria-hidden="true"></canvas>
-<div class="hero"><p class="ar" lang="ar">لحب الطبخ</p><h1>For the love of cooking</h1><p class="lead">Edible oils and fats, manufactured, refined and packed in Jeddah.</p></div>
+<div class="hero">@@HERO@@<p class="lead">Edible oils and fats, manufactured, refined and packed in Jeddah.</p></div>
 <div class="hint" aria-hidden="true"><i></i>Scroll to pour</div>
 <div class="cap"><p>It starts with a flower.</p></div><div class="cap"><p>And ends in kitchens across the MENA and Levant region.</p></div>
 </div></section>
@@ -169,16 +196,15 @@ page('about-story', 'Our story | United Flowers', 'United Flowers was establishe
 <section class="wrap sec two start"><div><h2 data-r style="margin-bottom:30px">Goals</h2><ul class="list lead">${li(['To play our part in developing a healthy society.', 'To deliver our desired results.', 'To contribute in the market continuously with innovation and technology.'])}</ul></div><div><h2 data-r style="margin-bottom:30px">Objectives</h2><ul class="list lead">${li(['To be valued business partners for our clients.', 'To achieve excellence in everything we do.', 'To search for new and improved best practices.'])}</ul></div></section>
 <section class="wrap" data-r>${film('factory-film', 'United Flowers factory film')}</section>
 <section class="wrap sec two start"><h2 data-r>Quality policy and company scope</h2><div class="prose" data-r><p class="lead">We at UFVO are committed to producing and delivering safe and legal products with consistent quality, meeting customers’ expectations through continuous improvement of systems, by setting and monitoring objectives at relevant levels within the organisation.</p>
-<h3 style="margin:1.6em 0 .6em">Quality management system</h3><p>The scope of United Flowers for Vegetable Oils Company Ltd, Jeddah, is the processing, filling and packing of edible oil and fats. The company:</p><p>a) needs to demonstrate its ability to consistently provide product that meets customer and applicable statutory and regulatory requirements;</p><p>b) aims to enhance customer satisfaction through the effective application of the system, including processes for continual improvement of the system and the assurance of conformity to customer and applicable statutory and regulatory requirements.</p><p>Note 1: As per the international standard, the term “product” only applies to a) product intended for, or required by, a customer; b) any intended output resulting from the product realisation processes.</p><p>Note 2: Statutory and regulatory requirements can be expressed as legal requirements.</p></div></section>
-<section class="sunny sec"><div class="wrap" lang="ar"><h2 data-r style="letter-spacing:0;line-height:1.4">حول الشركة</h2><div class="prose lead" data-r style="max-width:44em;margin-top:24px"><p>تأسست شركة الزهور المتحدة لتصنيع الزيوت والدهون بالمملكة العربية السعودية بجدة عام 2009 بهدف أن تصبح واحدة من أكبر الشركات الصناعية المتخصصة في تصنيع وتكرير وتعبئة مجموعة كاملة من الدهون والزيوت النباتية.</p><p>وتمتد أعمالها إلى البلدان المجاورة في منطقة الشرق الأوسط وشمال أفريقيا ومنطقة الشام.</p><p>تتميز شركة الزهور المتحدة أيضًا بأحدث التقنيات وبفريق ذو خبرة عالية يلتزم بتطبيق جميع معايير وأحكام اللوائح الصحية والحفاظ على معايير الجودة العالمية.</p><p>وهذا يمكّن الشركة من تقديم منتجات عالية الجودة وثابتة لتلبي احتياجات سوق المستهلكين ومتطلبات العملاء الصناعيين في السوق المحلي والدولي.</p><p>ويُعتبر العملاء شركاء متساوون لشركة الزهور المتحدة حيث يُتيح للعملاء أيضًا فرصة إنتاج علامات تجارية خاصة بهم.</p></div></div></section>`);
+<h3 style="margin:1.6em 0 .6em">Quality management system</h3><p>The scope of United Flowers for Vegetable Oils Company Ltd, Jeddah, is the processing, filling and packing of edible oil and fats. The company:</p><p>a) needs to demonstrate its ability to consistently provide product that meets customer and applicable statutory and regulatory requirements;</p><p>b) aims to enhance customer satisfaction through the effective application of the system, including processes for continual improvement of the system and the assurance of conformity to customer and applicable statutory and regulatory requirements.</p><p>Note 1: As per the international standard, the term “product” only applies to a) product intended for, or required by, a customer; b) any intended output resulting from the product realisation processes.</p><p>Note 2: Statutory and regulatory requirements can be expressed as legal requirements.</p></div></section>`);
 
 /* ---------- catalogue, gallery, careers, contact ---------- */
 const pg = n => String(n).padStart(2, '0');
 page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 32-page United Flowers product catalogue.', `
 <section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All 32 pages of our products, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (15 MB)</a></p></div></section>
-<section class="sec clip"><div class="wrap"><div class="book" role="group" aria-label="Catalogue flip book">${Array.from({ length: 16 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}"></div>`).join('')}</div>
-<div class="ctl"><button class="btn" id="pv">Previous</button><output id="pg" style="min-width:7em;text-align:center"></output><button class="btn" id="nx">Next</button></div></div>
-<div class="pages">${Array.from({ length: 32 }, (_, i) => `<img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">`).join('')}</div></section>`);
+<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 16 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}"></div>`).join('')}</div>
+<div class="ctl" dir="ltr"><button class="btn" id="pv">Previous</button><output id="pg" style="min-width:7em;text-align:center"></output><button class="btn" id="nx">Next</button></div></div>
+<div class="pages" dir="ltr">${Array.from({ length: 32 }, (_, i) => `<img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">`).join('')}</div></section>`);
 
 const photos = [['image2-1', 'Our stand under the exhibition hall lights'], ['image4', 'Group photo at the stand'], ['image3-1', 'Visitors gathered beside our products'], ['image1-1', 'A meeting at the stand'], ['image6', 'A group around the table at the stand'], ['image5', 'A group at the stand, below the United Flowers sign'], ['image2', 'Talking with visitors at the counter'], ['image3', 'At the reception desk'], ['image1', 'Five people at the front of the stand']];
 page('gallery', 'Gallery | United Flowers', 'Video and photos of United Flowers at the Riyadh exhibition.', `
@@ -196,6 +222,8 @@ page('contact-us', 'Contact us | United Flowers', `Contact United Flowers in Jed
 <iframe class="map" src="${esc(co.map)}" title="Map: ${co.legal}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`);
 
 const urls = ['', 'about-story', ...RANGES.map(r => r[0]), ...brands.map(b => b.slug), 'catalogue', 'careers', 'gallery', 'contact-us'];
-writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}${u ? u + '/' : ''}</loc></url>`).join('')}</urlset>\n`);
+writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.flatMap(u => ['', 'ar/'].map(l => `<url><loc>${SITE}${l}${u ? u + '/' : ''}</loc></url>`)).join('')}</urlset>\n`);
 writeFileSync(new URL('robots.txt', OUT), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
-console.log(urls.length + ' pages built');
+console.log(urls.length + ' pages built, in English and Arabic');
+const idle = Object.keys(AR).filter(k => !used.has(k)); if (idle.length) console.log('ar.mjs entries no page uses:', idle);
+if (missing.size) { console.error('No Arabic in ar.mjs for:', [...missing]); process.exit(1); }
