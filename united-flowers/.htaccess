@@ -1,0 +1,21 @@
+# United Flowers website, settings for Apache
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+<IfModule mod_mime.c>
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType video/mp4 .mp4
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+<FilesMatch "\.(webp|woff2|mp4|png|jpg|pdf)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+<FilesMatch "\.(html|css|js)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

@@ -118,4 +118,5 @@ export const company = {
   address: ['Jeddah Industrial City, Phase III', '5119, Al-Mahjar, Unit No. 1', 'Jeddah 22423 – 7990, KSA'],
   phone: '+966-12-268 2000', fax: '+966-12-637 0081', email: 'info@unitedflowers.biz',
   map: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d2258.3938007829943!2d39.2247886!3d21.4285347!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x15c3c942806c7ae7%3A0x6077c08832b8fcc1!2sUnited%20Flowers%20for%20Vegetable%20Oils%2C%20Co.%20Ltd.!5e1!3m2!1sen!2sin!4v1708773764289!5m2!1sen!2sin',
+  place: 'https://maps.google.com/?cid=6951236241068719297',
 };

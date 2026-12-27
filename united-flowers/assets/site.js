@@ -2,7 +2,7 @@
 const D=document,$=(s,r=D)=>r.querySelector(s),$$=(s,r=D)=>[...r.querySelectorAll(s)];
 const calm=D.documentElement.classList.contains('calm'),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),span=(p,a,b)=>clamp((p-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const base=D.documentElement.dataset.base||'',rtl=D.documentElement.dir==='rtl',S=rtl?-1:1;/* S flips sideways movement for Arabic */
-const W=rtl?{one:'الصفحة ',two:'الصفحتان ',and:' و',of:' من ',n:'الاسم',p:'الهاتف',e:'البريد الإلكتروني',ok:'يُفترض أن تطبيق البريد لديك مفتوح الآن والرسالة جاهزة. اضغط إرسال هناك لإتمامها.'}:{one:'',two:'',and:'–',of:' of ',n:'Name',p:'Phone',e:'Email',ok:'Your email app should now be open with the message ready. Press send there to finish.'};
+const W=rtl?{one:'الصفحة ',two:'الصفحتان ',and:' و',of:' من ',n:'الاسم',p:'الهاتف',e:'البريد الإلكتروني',wait:'جارٍ الإرسال…',no:'تعذّر إرسال الرسالة من هنا.',mail:'أرسلها من تطبيق البريد'}:{one:'',two:'',and:'–',of:' of ',n:'Name',p:'Phone',e:'Email',wait:'Sending…',no:'The message could not be sent from here.',mail:'Send it from your email app'};
 
 /* menu */
 const top=$('.top'),burger=$('.burger');
@@ -101,8 +101,11 @@ if(book){const L=$$('.leaf',book),out=$('#pg');let at=0;const paint=()=>{L.forEa
   const go=d=>{at=clamp(at+d,0,L.length);const l=L[d>0?at-1:at];paint();if(l){l.style.zIndex=99;setTimeout(paint,900)}};
   L.forEach((l,i)=>l.addEventListener('click',()=>go(i<at?-1:1)));$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);D.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&at<L.length)go(1);if(e.key==='ArrowLeft'&&at>0)go(-1)});paint()}
 
-/* forms compose an email to the company, no server needed */
-$$('form[data-to]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=n=>f.elements[n].value.trim();
-  location.href=`mailto:${f.dataset.to}?subject=${encodeURIComponent(f.dataset.subject+' – '+v('your-name'))}&body=${encodeURIComponent(`${v('your-message')}\n\n${W.n}: ${v('your-name')}\n${W.p}: ${v('your-phone')}\n${W.e}: ${v('your-email')}`)}`;
-  $('output',f).textContent=W.ok}));
+/* forms are sent by send.php; if the host cannot run it, offer the visitor's own email app with the message filled in */
+$$('form[data-to]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const b=$('.btn',f),out=$('output',f),v=n=>f.elements[n].value.trim();if(b.disabled)return;
+  b.disabled=true;out.className='';out.textContent=W.wait;let r;
+  try{const q=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});r=await q.json()}catch{}
+  b.disabled=false;if(typeof r?.message==='string'){out.textContent=r.message;out.className=r.ok?'good':'bad';if(r.ok)return f.reset();if(!r.failed)return}
+  else{out.textContent=W.no;out.className='bad'}
+  const a=D.createElement('a');a.className='go';a.textContent=W.mail;a.href=`mailto:${f.dataset.to}?subject=${encodeURIComponent(f.dataset.subject+' – '+v('your-name'))}&body=${encodeURIComponent(`${v('your-message')}\n\n${W.n}: ${v('your-name')}\n${W.p}: ${v('your-phone')}\n${W.e}: ${v('your-email')}`)}`;out.append(' ',a)}));
 }

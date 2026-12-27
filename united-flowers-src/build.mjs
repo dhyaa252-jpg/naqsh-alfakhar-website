@@ -33,7 +33,7 @@ const toArabic = html => html.split(/(<script[^]*?<\/script>|<[^>]+>)/).map((par
 const HERO = { en: `<p class="ar" lang="ar">لحب الطبخ</p><h1>For the love of cooking</h1>`, ar: `<p class="ar" lang="en">For the love of cooking</p><h1>لحب الطبخ</h1>` };
 function page(slug, title, desc, body) { for (const lang of ['en', 'ar']) write(lang, slug, title, desc, body); }
 function write(lang, slug, title, desc, body) {
-  const isAr = lang === 'ar', p = slug ? slug + '/' : '', h = slug ? '../' : '', b = isAr ? h + '../' : h; // h: this language's home, b: the site root
+  const isAr = lang === 'ar', lost = slug === '404', p = slug && !lost ? slug + '/' : '', h = lost ? '/' : slug ? '../' : '', b = isAr ? h + '../' : h; // h: this language's home, b: the site root
   const href = s => s ? `${h}${s}/` : (h || './'), url = l => SITE + (l === 'ar' ? 'ar/' : '') + p;
   const link = ([s, t]) => `<li><a href="${href(s)}"${s === slug ? ' aria-current="page"' : ''}>${t}</a></li>`;
   let html = `<!doctype html>
@@ -61,7 +61,7 @@ function write(lang, slug, title, desc, body) {
 @@SWITCH@@
 </div><span class="bar" aria-hidden="true"></span></header>
 <main id="main">
-${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/', h)}
+${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/send.php', b + 'send.php').replaceAll('@@LANG@@', lang).replaceAll('~/', h)}
 </main>
 <footer class="foot"><div class="wrap"><div class="g">
 <div><a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers home" style="width:auto"></a><p>We are all about bringing healthy fat and oil products from United Flowers to our customers.</p>@@NAME@@</div>
@@ -76,6 +76,7 @@ ${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/', h)}
   if (isAr) html = toArabic(html);
   html = html.replace('@@SWITCH@@', isAr ? `<a class="lang" href="${b}${p}" lang="en" hreflang="en">English</a>` : `<a class="lang" href="${b}ar/${p}" lang="ar" hreflang="ar">العربية</a>`)
     .replace('@@NAME@@', isAr ? `<p lang="en">${co.legal}</p>` : `<p lang="ar">${co.ar}</p>`).replace('@@HERO@@', HERO[lang]);
+  if (lost) return writeFileSync(new URL('404.html', OUT), html.replace(/<link rel="(canonical|alternate)"[^>]*>\n?/g, '').replace('</title>', '</title>\n<meta name="robots" content="noindex">'));
   const dir = new URL((isAr ? 'ar/' : '') + (p || './'), OUT); mkdirSync(dir, { recursive: true }); writeFileSync(new URL('index.html', dir), html);
 }
 
@@ -97,9 +98,9 @@ const film = (n, label, p = '') => `<div class="film"${p}><video controls playsi
 const L = s => brands.find(b => b.slug === s);
 const a = (s, t) => `<a class="go" href="~/${s}/">${t}</a>`;
 const contactFacts = `<dl class="facts"><dt>Visit</dt><dd>${co.legal}<br>${co.address.join('<br>')}</dd><dt>Phone</dt><dd><a href="${tel(co.phone)}">${co.phone}</a></dd><dt>Fax</dt><dd>${co.fax}</dd><dt>Email</dt><dd><a href="mailto:${co.email}">${co.email}</a></dd></dl>`;
-const form = (subject, note, btn) => `<form data-to="${co.email}" data-subject="${subject}" action="mailto:${co.email}" method="post" enctype="text/plain">
-<label>Name<input name="your-name" autocomplete="name" required></label><label>Phone<input name="your-phone" type="tel" autocomplete="tel" required></label><label>Email<input name="your-email" type="email" autocomplete="email" required></label><label>Message<textarea name="your-message" rows="6" required></textarea></label>
-<button class="btn">${btn}</button><small>${note}</small><output></output></form>`;
+const form = (kind, subject, btn) => `<form action="~/send.php" data-to="${co.email}" data-subject="${subject}" method="post" enctype="multipart/form-data"><input type="hidden" name="form" value="${kind}"><input type="hidden" name="lang" value="@@LANG@@"><div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<label>Name<input name="your-name" autocomplete="name" maxlength="100" required></label><label>Phone<input name="your-phone" type="tel" autocomplete="tel" maxlength="40" required></label><label>Email<input name="your-email" type="email" autocomplete="email" maxlength="120" required></label>${kind === 'careers' ? '<label>Your CV<input name="cv" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg" required><small>One PDF, Word or JPEG file, up to 5 MB.</small></label>' : ''}<label>Message<textarea name="your-message" rows="6" maxlength="5000" required></textarea></label>
+<button class="btn">${btn}</button><output></output></form>`;
 
 /* ---------- home ---------- */
 const slides = [
@@ -181,7 +182,7 @@ for (const b of brands) {
 ${isSplit(b) || b.items.at(-1).video ? '' : b.video ? `<section class="bleed" data-p>${loop(b.video, 'A chef tossing vegetables in a hot wok')}</section>` : b.photo ? `<section class="bleed" data-p>${img(b.photo, '')}</section>` : ''}
 ${isSplit(b) ? `<section class="split"><div class="ph" data-p>${img(b.photo, b.name + ' photographed for the catalogue')}</div><div class="tx"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></div></section>` : b.rows ? `<section class="wrap sec"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></section>` : ''}
 ${b.wide ? `<section class="wide" data-r>${img(b.wide, b.name + ' packs with their ingredients')}</section>` : ''}
-${b.yt ? `<section class="wrap" style="padding-block:clamp(60px,8vw,120px)"><div class="yt" style="background-image:url(~/assets/seq/pour-w-060.webp)"><button class="btn sun" data-id="${b.yt}">Play video from YouTube</button></div></section>` : ''}
+${b.yt ? `<section class="wrap" style="padding-block:clamp(60px,8vw,120px)"><div class="yt" style="background-image:url(~/assets/seq/pour-w-060.webp)"><button class="btn sun" data-id="${b.yt}">Play video from YouTube</button></div><p><a class="go" href="https://www.youtube.com/watch?v=${b.yt}">Watch on YouTube</a></p></section>` : ''}
 <section class="wrap sec"><h2 data-r>More from the ${b.range} range</h2><div class="more">${sib.map(x => `<a href="~/${x.slug}/" style="--c:${x.bg}">${img(x.cut, '')}<span>${x.name}</span></a>`).join('')}</div></section>`);
 }
 
@@ -215,11 +216,17 @@ page('gallery', 'Gallery | United Flowers', 'Video and photos of United Flowers 
 
 page('careers', 'Careers | United Flowers', 'Apply to work with United Flowers for Vegetable Oils in Jeddah.', `
 <section class="bleed" data-p style="height:min(56svh,560px)">${img('careers', '', '')}</section>
-<section class="wrap sec two start"><div><h1 data-r>Work with us</h1><p class="lead" data-r style="margin-top:26px">Tell us who you are and the work you do. We earn the trust of those around us by honouring and respecting our employees, clients and partners.</p></div>${form('Career enquiry', 'This opens your email app with the message ready, so you can attach your CV before you send it.', 'Write the email')}</section>`);
+<section class="wrap sec two start"><div><h1 data-r>Work with us</h1><p class="lead" data-r style="margin-top:26px">Tell us who you are and the work you do. We earn the trust of those around us by honouring and respecting our employees, clients and partners.</p></div>${form('careers', 'Career enquiry', 'Send application')}</section>`);
 page('contact-us', 'Contact us | United Flowers', `Contact United Flowers in Jeddah: ${co.phone}, ${co.email}.`, `
 <section class="sunny"><div class="wrap head"><h1>Contact us</h1><p class="lead">Fill in your details to consult with us about our products and services.</p></div></section>
-<section class="wrap sec two start"><div data-r><h2>Jeddah</h2>${contactFacts}</div><div data-r style="--i:1"><h2 style="margin-bottom:30px">Leave us a message</h2>${form('Website enquiry', 'This opens your email app with the message ready to send.', 'Write the email')}</div></section>
-<iframe class="map" src="${esc(co.map)}" title="Map: ${co.legal}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`);
+<section class="wrap sec two start"><div data-r><h2>Jeddah</h2>${contactFacts}</div><div data-r style="--i:1"><h2 style="margin-bottom:30px">Leave us a message</h2>${form('contact', 'Website enquiry', 'Send message')}</div></section>
+<iframe class="map" src="${esc(co.map)}" title="Map: ${co.legal}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+<p class="wrap maplink"><a class="go" href="${co.place}">Open in Google Maps</a></p>`);
+
+// one page for any address that no longer exists, in both languages; the host shows it from any folder
+write('en', '404', 'Page not found | United Flowers', 'This page is not on the United Flowers website.', `
+<section class="sunny"><div class="wrap head"><h1>Page not found</h1><p class="lead">This address is not on our website any more. Our products are all here.</p><p class="btns"><a class="btn" href="~/oil-range-products/">Oil range</a> <a class="btn" href="~/fat-range-products/">Fat range</a></p>
+<div lang="ar" style="margin-top:70px;text-align:right"><h2 style="letter-spacing:0;line-height:1.4">الصفحة غير موجودة</h2><p class="lead" style="margin-inline:0">هذا العنوان لم يعد موجودًا في موقعنا. جميع منتجاتنا هنا.</p><p class="btns"><a class="btn" href="~/ar/oil-range-products/">مجموعة الزيوت</a> <a class="btn" href="~/ar/fat-range-products/">مجموعة الدهون</a></p></div></div></section>`);
 
 const urls = ['', 'about-story', ...RANGES.map(r => r[0]), ...brands.map(b => b.slug), 'catalogue', 'careers', 'gallery', 'contact-us'];
 writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.flatMap(u => ['', 'ar/'].map(l => `<url><loc>${SITE}${l}${u ? u + '/' : ''}</loc></url>`)).join('')}</urlset>\n`);
