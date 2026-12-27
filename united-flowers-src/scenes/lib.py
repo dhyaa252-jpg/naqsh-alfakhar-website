@@ -131,8 +131,9 @@ def soypod(loc,rot=(0,0,0),sc=1,n=3):
     L=.24*n+.12; f=lambda u,v:(lambda b,a:((.085*b)*math.cos(a)*.62,L*(v-.5),(.085*b)*math.sin(a)*1.35+.10*math.sin(v*math.pi)))((.66+.34*abs(math.sin(v*math.pi*n))**1.2)*math.sin(math.pi*min(1,max(0,v)))**.35,u*2*math.pi)
     me=bpy.data.meshes.get(f'pod{n}') or grid(f'pod{n}',20,48,f); m=mat('soypod','#7fa03a',.55,sub=.12,noise=('#5f8429',7,.35,.7),sheen=.4,bump=.12,bscale=60); return obj('soypod',me,m,loc,rot,sc)
 def canola(loc,rot=(0,0,0),sc=1,seed=5,n=26):
+    foot=-(loc[2]/sc+.12) # the stem always reaches the floor
     r=random.Random(seed); e=empty(loc,rot,sc); pm=mat('canola','#ffd90a',.5,sub=.25,subc='#ffe23a'); g=mat('cstem','#7d9c3a',.6); pt=bpy.data.meshes.get('cpet') or grid('cpet',8,10,lambda u,v:((u*2-1)*.085*math.sin(math.pi*min(1,.1+v*.72))**.8*1.15,.02+.15*v,.03*math.sin(v*2.6)-.02*(u*2-1)**2+.008*math.cos(u*25)*v)); an=bpy.data.meshes.get('anth') or sphere('anth',8,6,lambda c:(c.x*.012,c.y*.012,c.z*.022))
-    t=tube([(0,0,-1.5),(.02,.02,-.8),(0,0,0),(0,0,.42)],.028,g,taper=lambda t:1-.55*t); t.parent=e
+    t=tube([(0,0,foot),(.02,.02,foot*.5),(0,0,0),(0,0,.42)],.028,g,taper=lambda t:1-.55*t); t.parent=e
     for i in range(n):
         q=i/n; z=-.18+.62*q; a=i*GA; R0=.40*(1-q)**.8+.05; c=V((R0*math.cos(a),R0*math.sin(a),z+.1*(1-q))); s=tube([(0,0,z-.12),(c.x*.6,c.y*.6,z),tuple(c)],.009,g,res=2); s.parent=e
         if q>.86: b=sphere('bud',10,8,lambda c:(c.x*.028,c.y*.028,c.z*.05)); obj('bud',b,mat('cbud','#b9c93a',.5),c,parent=e); continue

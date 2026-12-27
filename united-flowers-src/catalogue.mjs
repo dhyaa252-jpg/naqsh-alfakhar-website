@@ -99,7 +99,7 @@ add('back', `<img class="logo" src="${img('logo')}"><p>For the love of cooking</
 
 /* ---------- contents, now that every page number is known ---------- */
 const name = s => ({ [U]: 'UniGold', [HF]: 'Hanan', [LN]: 'Linda', [SB]: 'Saba Breeze', [HO]: 'Hanan', [LM]: 'Lamia', [KH]: 'Khlood', [UF]: 'UFVO' })[s] || B(s).name;
-const li = ([s, pic, tint]) => `<li><i style="background:${tint}"><img src="${img(pic)}"></i><b>${name(s)}</b><span lang="ar">${t(name(s))}</span><em>${where[s]}</em></li>`;
+const li = ([s, pic, tint]) => `<li><i style="background:${tint}"><img src="${img(pic)}"></i><b>${name(s)}</b><span lang="ar">${s === UF ? 'الزهور المتحدة' : t(name(s))}</span><em>${where[s]}</em></li>`;
 pages[TOC].html = `<div class="in"><div class="gh"><h2>Contents</h2><h2 lang="ar">المحتويات</h2></div><p class="row"><b>About us</b><span lang="ar">${t('About us')}</span><em>${aboutP}</em></p><h3><b>Fats</b><span lang="ar">الدهون</span><em>${fatP}</em></h3><ul>${FAT.map(li).join('')}</ul><h3><b>Oils</b><span lang="ar">الزيوت</span><em>${oilP}</em></h3><ul>${OIL.map(li).join('')}</ul><p class="row"><b>Private labels and contact</b><span lang="ar">العلامات الخاصة والتواصل</span><em>${plP}</em></p></div><footer><span>unitedflowers.biz</span><b>3</b></footer>`;
 if (pages.length % 4) throw new Error(pages.length + ' pages: a printed booklet needs a multiple of four');
 

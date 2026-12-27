@@ -4,6 +4,9 @@ The finished site is the `united-flowers/` folder: plain HTML, CSS and JavaScrip
 
 - `data.mjs`: products, brands, packaging tables and contact details
 - `ar.mjs`: the Arabic text, keyed by the English text it replaces. If you change English wording, change its key here too; the build stops and lists anything with no Arabic
+- `catalogue.mjs`: the 40-page catalogue in English and Arabic, from the same product data. Run `node catalogue.mjs` (needs Playwright) to rebuild the PDF, then turn its pages into `united-flowers/assets/cat/01.webp` to `40.webp` for the flip book
+- `catalogue/`: the pictures the catalogue uses
+- `scenes/`: the 3D product sets and plants behind the pictures, with the pack photos in `scenes/packs/`. `scenes.py` explains how to render one
 - `build.mjs`: page templates. Run `node build.mjs` after any change to rebuild `united-flowers/`
 - `united-flowers/assets/`: styles, script, images, videos and the catalogue PDF
 
