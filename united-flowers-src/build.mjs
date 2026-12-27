@@ -113,6 +113,7 @@ const slides = [
   ['ufvo-oil', 'uf-sunflower', 'UFVO', 'Pure RBD sunflower and soybean oil.', '#ffe27a'],
   ['ghoson-alsham', 'ghoson', 'Ghoson Alsham', 'Extra virgin olive oil, cold-pressed.', '#b7c56a'],
 ];
+const plants = [['sunflower', 'hananoil', 'Sunflower'], ['corn-z', 'z-light', 'Corn'], ['canola', 'hananoil', 'Canola'], ['soy', 'ufvo-oil', 'Soybean'], ['palm', 'khlood-cooking-oil', 'Palm olein'], ['olive', 'ghoson-alsham', 'Olive']];
 const shots = [
   ['f-plant', 'Our home is Jeddah', 'Established in 2009-10 to manufacture, refine and pack a complete range of fats and vegetable oils.'],
   ['f-tanks', 'Stored', 'Oil waits in our own tank farm, right beside the plant.'],
@@ -140,6 +141,8 @@ page('', 'United Flowers | Edible oils and fats, made in Jeddah', 'United Flower
 <div><h2>Ghee, the traditional way</h2><p class="lead">Linda from pure cow’s milk. Saba with an authentic fenugreek, smoky taste.</p><div class="links">${a('linda-pure-butter-ghee', 'Linda')}${a('saba-vegetable-ghee', 'Saba')}</div></div>
 </div></div></section>
 
+<section class="sec plants"><div class="wrap"><h2 data-r>It starts with a plant</h2></div><div class="six">${plants.map(([n, s, t], i) => `<a href="~/${s}/" data-p style="--n:${i}">${img('t-i-' + n, t)}<b>${t}</b></a>`).join('')}</div></section>
+
 <section class="pin" id="oils"><div class="stage"><div class="track">
 <div class="slide txt" data-c="#ffc914" style="--c:#ffc914"><div><h2>An oil for every kitchen</h2><p class="lead">Sunflower, corn, canola, soybean, palm olein and olive.</p>${a('oil-range-products', 'See the oil range')}</div></div>
 ${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:${c}"><span class="ghost" aria-hidden="true">${n.split(' ')[0]}</span><div><h3>${n}</h3><p class="lead">${t}</p>${a(s, 'See ' + n)}</div>${img(im, L(s).name + ' pack')}</div>`).join('\n')}
@@ -153,7 +156,7 @@ ${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:
 <section class="wrap" style="padding-bottom:clamp(72px,10vw,160px)"><h2 data-r>Our brands</h2><div class="mosaic">${[...new Map(listed.map(b => [b.logo || b.slug, b])).values()].map((b, i) => `<a href="~/${b.slug}/" data-r="zoom" style="--i:${i % 4}"${b.logo ? '' : ' class="w"'}>${b.logo ? img('l-' + b.logo, b.short || b.name) : `<b>${b.name}</b>`}</a>`).join('')}</div></section>
 
 <section class="sunny sec clip"><div class="wrap fan"><div><h2 data-r>Your name on our oils and fats</h2><p class="lead" data-r>Customers are equal partners of United Flowers. We also give them the opportunity to produce private labels under their own brand name.</p><div class="btns" data-r><a class="btn" href="~/contact-us/">Talk to us</a><a class="btn" style="background:var(--ink)" href="~/catalogue/">Open the catalogue</a></div></div>
-<div class="sheets" data-p="half">${[['13', -2], ['23', 2], ['09', -1], ['22', 1], ['01', 0]].map(([n, k]) => `<img src="~/assets/cat/${n}.webp" alt="" width="900" height="1273" loading="lazy" style="--k:${k}">`).join('')}</div></div></section>
+<div class="sheets" data-p="half">${[['12', -2], ['30', 2], ['24', -1], ['36', 1], ['01', 0]].map(([n, k]) => `<img src="~/assets/cat/${n}.webp" alt="" width="900" height="1273" loading="lazy" style="--k:${k}">`).join('')}</div></div></section>
 
 <section class="sec clip"><div class="wrap"><div class="filmhead" style="margin:0"><h2 data-r>Meet us at the exhibition</h2><p data-r>${a('gallery', 'See the gallery')}</p></div></div><div class="clip"><div class="strip">${['image4', 'image6', 'image1-1', 'image3-1', 'image1', 'image2'].map(n => img(`g-${n}-t`, 'The United Flowers team and visitors at our exhibition stand')).join('')}</div></div></section>
 
@@ -162,7 +165,7 @@ ${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:
 /* ---------- ranges ---------- */
 const rangePage = (slug, title, lead, list, extra = '') => page(slug, `${title} | United Flowers`, lead, `
 <section class="sunny"><div class="wrap head"><h1>${title}</h1><p class="lead">${lead}</p></div></section>
-<section class="wrap sec"><div class="range">${list.map(b => `<a href="~/${b.slug}/" style="--c:${b.bg}" data-r><div><h2>${b.name}</h2><p class="lead">${b.line}</p><span class="go">See products</span></div>${img(b.cut, b.name)}</a>`).join('')}</div></section>${extra}`);
+<section class="wrap sec"><div class="range">${list.map((b, i) => { const w = list.length % 3 === 1 && i === list.length - 1; return `<a href="~/${b.slug}/"${w ? ' class="w"' : ''} style="--c:${b.bg};--i:${i % 3}" data-r>${w ? `<picture><source media="(min-width:821px)" srcset="~/assets/img/w-olive.webp">${img(b.tall, b.name)}</picture>` : img(b.tall, b.name)}<div><h2>${b.short || b.name}</h2><p>${b.line}</p><span class="go">See products</span></div></a>`; }).join('')}</div></section>${extra}`);
 rangePage('fat-range-products', 'Fat range', 'Margarine, pure butter, butter blends, ghee and shortening, for bakeries, sweet makers and home kitchens.', fats);
 rangePage('oil-range-products', 'Oil range', 'Sunflower, corn, canola, soybean, palm olein and olive oils, from 250 ml bottles to 20-litre jerry cans.', oils, `
 <section class="bleed" data-p>${loop('wok', 'A chef tossing vegetables in a hot wok')}</section>
@@ -200,12 +203,13 @@ page('about-story', 'Our story | United Flowers', 'United Flowers was establishe
 <h3 style="margin:1.6em 0 .6em">Quality management system</h3><p>The scope of United Flowers for Vegetable Oils Company Ltd, Jeddah, is the processing, filling and packing of edible oil and fats. The company:</p><p>a) needs to demonstrate its ability to consistently provide product that meets customer and applicable statutory and regulatory requirements;</p><p>b) aims to enhance customer satisfaction through the effective application of the system, including processes for continual improvement of the system and the assurance of conformity to customer and applicable statutory and regulatory requirements.</p><p>Note 1: As per the international standard, the term “product” only applies to a) product intended for, or required by, a customer; b) any intended output resulting from the product realisation processes.</p><p>Note 2: Statutory and regulatory requirements can be expressed as legal requirements.</p></div></section>`);
 
 /* ---------- catalogue, gallery, careers, contact ---------- */
+const pdfMB = Math.round(readFileSync(new URL('assets/united-flowers-catalogue.pdf', OUT)).length / 1048576);
 const pg = n => String(n).padStart(2, '0');
-page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 32-page United Flowers product catalogue.', `
-<section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All 32 pages of our products, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (15 MB)</a></p></div></section>
-<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 16 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}"></div>`).join('')}</div>
+page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 40-page United Flowers product catalogue, in English and Arabic.', `
+<section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All 40 pages of our products, in English and Arabic, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (${pdfMB} MB)</a></p></div></section>
+<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 20 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}"></div>`).join('')}</div>
 <div class="ctl" dir="ltr"><button class="btn" id="pv">Previous</button><output id="pg" style="min-width:7em;text-align:center"></output><button class="btn" id="nx">Next</button></div></div>
-<div class="pages" dir="ltr">${Array.from({ length: 32 }, (_, i) => `<img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">`).join('')}</div></section>`);
+<div class="pages" dir="ltr">${Array.from({ length: 40 }, (_, i) => `<img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">`).join('')}</div></section>`);
 
 const photos = [['image2-1', 'Our stand under the exhibition hall lights'], ['image4', 'Group photo at the stand'], ['image3-1', 'Visitors gathered beside our products'], ['image1-1', 'A meeting at the stand'], ['image6', 'A group around the table at the stand'], ['image5', 'A group at the stand, below the United Flowers sign'], ['image2', 'Talking with visitors at the counter'], ['image3', 'At the reception desk'], ['image1', 'Five people at the front of the stand']];
 page('gallery', 'Gallery | United Flowers', 'Video and photos of United Flowers at the Riyadh exhibition.', `
@@ -215,7 +219,7 @@ page('gallery', 'Gallery | United Flowers', 'Video and photos of United Flowers 
 <dialog class="box" aria-label="Photo"><img alt=""><button class="x" aria-label="Close">×</button><button class="pv" aria-label="Previous photo">‹</button><button class="nx" aria-label="Next photo">›</button></dialog>`);
 
 page('careers', 'Careers | United Flowers', 'Apply to work with United Flowers for Vegetable Oils in Jeddah.', `
-<section class="bleed" data-p style="height:min(56svh,560px)">${img('careers', '', '')}</section>
+<section class="bleed" data-p style="height:min(56svh,560px)">${img('f-lab', '', '')}</section>
 <section class="wrap sec two start"><div><h1 data-r>Work with us</h1><p class="lead" data-r style="margin-top:26px">Tell us who you are and the work you do. We earn the trust of those around us by honouring and respecting our employees, clients and partners.</p></div>${form('careers', 'Career enquiry', 'Send application')}</section>`);
 page('contact-us', 'Contact us | United Flowers', `Contact United Flowers in Jeddah: ${co.phone}, ${co.email}.`, `
 <section class="sunny"><div class="wrap head"><h1>Contact us</h1><p class="lead">Fill in your details to consult with us about our products and services.</p></div></section>

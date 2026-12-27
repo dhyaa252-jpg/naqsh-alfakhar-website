@@ -29,6 +29,7 @@ export const ar = {
   'Layers that lift': 'طبقات ترتفع', 'UniGold sheets are exceptionally pliable and don’t crack during lamination.': 'شرائح يوني جولد مرنة للغاية ولا تتشقق أثناء فرد العجين وطيّه.',
   'Real buttery taste': 'طعم الزبدة الحقيقي', 'Buttercup is 99.9% milk fat. Baker’s Street and Hanan blend it with vegetable fats.': 'زبدة الكأس من دهن الحليب بنسبة 99.9%. أما طريق الخبازين وحنان فيمزجان دهن الحليب بالدهون النباتية.',
   'Ghee, the traditional way': 'السمن على أصوله', 'Linda from pure cow’s milk. Saba with an authentic fenugreek, smoky taste.': 'ليندا من حليب البقر النقي، ونسمة سبأ بطعم الحلبة الأصيل ونكهته المدخنة.',
+  'It starts with a plant': 'تبدأ الحكاية بنبتة', 'Sunflower': 'دوار الشمس', 'Corn': 'الذرة', 'Canola': 'الكانولا', 'Soybean': 'الصويا', 'Palm olein': 'أولين النخيل', 'Olive': 'الزيتون',
   'An oil for every kitchen': 'لكل مطبخ زيته', 'Sunflower, corn, canola, soybean, palm olein and olive.': 'دوار الشمس والذرة والكانولا والصويا وأولين النخيل والزيتون.', 'See the oil range': 'تصفّح منتجات الزيوت',
   'Hanan': 'حنان', 'Lamia': 'لميا', 'Khlood': 'خلود', 'UFVO': 'UFVO', 'Linda': 'ليندا', 'Saba': 'نسمة سبأ', 'Frai': 'فراي', 'Ghoson': 'غصن',
   'Pure sunflower oil, in 1.5 and 5 litres.': 'زيت دوار الشمس النقي، بعبوات 1.5 و5 لترات.', 'Sunflower oil blended with olive oil.': 'زيت دوار الشمس مع زيت الزيتون.', 'Sunflower, corn, blended corn and virgin olive.': 'دوار الشمس والذرة وخليط الذرة والزيتون البكر.', 'Light in texture, neutral in taste.': 'خفيف القوام، محايد الطعم.', 'Palm olein, from 1.5 to 20 litres.': 'أولين النخيل، من 1.5 إلى 20 لترًا.', 'Palm olein that stays stable at high heat.': 'أولين نخيل يحافظ على ثباته في الحرارة العالية.', 'Pure RBD sunflower and soybean oil.': 'زيت دوار الشمس وزيت الصويا، نقي ومكرر.', 'Extra virgin olive oil, cold-pressed.': 'زيت زيتون بكر ممتاز، معصور على البارد.',
@@ -149,7 +150,7 @@ export const ar = {
   'Note 2: Statutory and regulatory requirements can be expressed as legal requirements.': 'ملاحظة 2: يمكن التعبير عن المتطلبات القانونية والتنظيمية بأنها متطلبات نظامية.',
 
   /* catalogue, gallery, careers, contact */
-  'Browse or download the 32-page United Flowers product catalogue.': 'تصفّح أو حمّل كتالوج منتجات الزهور المتحدة المكوّن من 32 صفحة.', 'All 32 pages of our products, with item codes and packaging.': 'جميع صفحات منتجاتنا الـ32، مع رموز الأصناف والتعبئة.', 'Download PDF (15 MB)': 'تحميل PDF (15 ميجابايت)', 'Catalogue flip book': 'كتالوج قابل للتقليب',
+  'Browse or download the 40-page United Flowers product catalogue, in English and Arabic.': 'تصفّح أو حمّل كتالوج منتجات الزهور المتحدة المكوّن من 40 صفحة، بالعربية والإنجليزية.', 'All 40 pages of our products, in English and Arabic, with item codes and packaging.': 'جميع صفحات منتجاتنا الـ40، بالعربية والإنجليزية، مع رموز الأصناف والتعبئة.', 'Catalogue flip book': 'كتالوج قابل للتقليب',
   'Video and photos of United Flowers at the Riyadh exhibition.': 'فيديو وصور الزهور المتحدة في معرض الرياض.', 'United Flowers at the Riyadh exhibition.': 'الزهور المتحدة في معرض الرياض.', 'United Flowers at the Riyadh exhibition': 'الزهور المتحدة في معرض الرياض',
   'Our stand under the exhibition hall lights': 'جناحنا تحت أضواء قاعة المعرض', 'Group photo at the stand': 'صورة جماعية في الجناح', 'Visitors gathered beside our products': 'زوار مجتمعون بجوار منتجاتنا', 'A meeting at the stand': 'اجتماع في الجناح', 'A group around the table at the stand': 'مجموعة حول الطاولة في الجناح', 'A group at the stand, below the United Flowers sign': 'مجموعة في الجناح أسفل لوحة الزهور المتحدة', 'Talking with visitors at the counter': 'حديث مع الزوار عند المنضدة', 'At the reception desk': 'عند مكتب الاستقبال', 'Five people at the front of the stand': 'خمسة أشخاص أمام الجناح',
   'Apply to work with United Flowers for Vegetable Oils in Jeddah.': 'تقدّم للعمل مع الزهور المتحدة للزيوت النباتية في جدة.', 'Work with us': 'اعمل معنا', 'Tell us who you are and the work you do. We earn the trust of those around us by honouring and respecting our employees, clients and partners.': 'عرّفنا بنفسك وبالعمل الذي تجيده. نكسب ثقة من حولنا بتقدير واحترام موظفينا وعملائنا وشركائنا.',
@@ -162,6 +163,7 @@ export const patterns = [
   [/^More from the fat range$/, () => 'المزيد من مجموعة الدهون'],
   [/^More from the oil range$/, () => 'المزيد من مجموعة الزيوت'],
   [/^(.+) \| United Flowers$/, (t, a) => `${t(a)} | الزهور المتحدة`],
+  [/^Download PDF \((\d+) MB\)$/, (t, a) => `تحميل PDF (${a} ميجابايت)`],
   [/^See (.+)$/, (t, a) => `منتجات ${t(a)}`],
   [/^(.+) pack$/, (t, a) => `عبوة ${t(a)}`],
   [/^(.+) photographed for the catalogue$/, (t, a) => `${t(a)} في صورة من الكتالوج`],
