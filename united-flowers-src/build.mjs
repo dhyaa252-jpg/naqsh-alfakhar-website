@@ -1,0 +1,201 @@
+// Builds the static site into ../united-flowers.  Usage: node build.mjs
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { brands, company as co } from './data.mjs';
+const OUT = new URL('../united-flowers/', import.meta.url);
+const SITE = 'https://unitedflowers.biz/';
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const tel = s => 'tel:' + s.replace(/[^+\d]/g, '');
+const listed = brands.filter(b => !b.hidden), fats = listed.filter(b => b.range === 'fat'), oils = listed.filter(b => b.range === 'oil');
+
+const ORG = { '@context': 'https://schema.org', '@type': 'Organization', name: co.legal, alternateName: ['United Flowers', co.ar], url: SITE, logo: SITE + 'assets/img/logo.webp', email: co.email, telephone: co.phone, faxNumber: co.fax, foundingDate: '2009', address: { '@type': 'PostalAddress', streetAddress: '5119, Al-Mahjar, Unit No. 1, Jeddah Industrial City, Phase III', addressLocality: 'Jeddah', postalCode: '22423', addressCountry: 'SA' } };
+const NAV = [['', 'Home'], ['about-story', 'About us'], null, ['catalogue', 'Catalogue'], ['careers', 'Careers'], ['gallery', 'Gallery'], ['contact-us', 'Contact us']];
+const RANGES = [['fat-range-products', 'Fat range products'], ['oil-range-products', 'Oil range products']];
+
+function page(slug, title, desc, body) {
+  const b = slug ? '../' : '', href = s => s ? `${b}${s}/` : (b || './');
+  const link = ([s, t]) => `<li><a href="${href(s)}"${s === slug ? ' aria-current="page"' : ''}>${t}</a></li>`;
+  const html = `<!doctype html>
+<html lang="en" class="calm" data-base="${b}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${SITE}${slug ? slug + '/' : ''}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}assets/img/share.jpg"><meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="${b}assets/img/favicon.png">
+<link rel="preload" href="${b}assets/fonts/readex-pro-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${b}assets/site.css">
+<script>{const c=document.documentElement.classList;c.add('js');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)c.remove('calm')}</script>${slug ? '' : `\n<script type="application/ld+json">${JSON.stringify(ORG)}</script>`}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers for Vegetable Oils Co., Ltd."></a>
+<button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
+<nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(n => n ? link(n) : `<li><details><summary>Products</summary><ul>${RANGES.map(link).join('')}</ul></details></li>`).join('')}</ul></nav>
+</div><span class="bar" aria-hidden="true"></span></header>
+<main id="main">
+${body.replaceAll('~/', b)}
+</main>
+<footer class="foot"><div class="wrap"><div class="g">
+<div><a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers home" style="width:auto"></a><p>We are all about bringing healthy fat and oil products from United Flowers to our customers.</p><p lang="ar">${co.ar}</p></div>
+<div><h2>Company</h2><ul>${[NAV[1], NAV[3], NAV[4], NAV[5], NAV[6]].map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
+<div><h2>Products</h2><ul>${RANGES.map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
+<div><h2>Find us</h2>${co.legal}<br>${co.address.join('<br>')}<br><a href="${tel(co.phone)}">${co.phone}</a><br><a href="mailto:${co.email}">${co.email}</a></div>
+</div><small>© 2024–${new Date().getFullYear()} United Flowers. All rights reserved.</small></div></footer>
+<script src="${b}assets/site.js" defer></script>
+</body>
+</html>
+`;
+  const dir = new URL(slug ? slug + '/' : './', OUT); mkdirSync(dir, { recursive: true }); writeFileSync(new URL('index.html', dir), html);
+}
+
+const table = rows => {
+  if (!rows?.length) return '';
+  const H = ['Item code', 'Name', 'Packaging', 'Unit', 'Per pallet', 'Shelf life'], keep = H.map((_, i) => rows.some(r => r[i]));
+  return `<div class="scroll"><table class="stack"><thead><tr>${H.filter((_, i) => keep[i]).map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => keep[i] ? `<td data-l="${H[i]}">${c}</td>` : '').join('')}</tr>`).join('')}</tbody></table></div>`;
+};
+// width and height are read from each file, so the page reserves the space before the picture arrives
+const sizeOf = n => {
+  const b = readFileSync(new URL(`assets/img/${n}.webp`, OUT)), kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+  if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >>> 14) & 0x3fff) + 1]; }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+};
+const img = (n, alt, extra = 'loading="lazy"') => { const [w, h] = sizeOf(n); return `<img src="~/assets/img/${n}.webp" width="${w}" height="${h}" alt="${esc(alt)}" ${extra}>`; };
+const loop = (n, alt) => `<video muted loop playsinline preload="none" poster="~/assets/video/${n}.webp" data-src="~/assets/video/${n}.mp4" aria-label="${esc(alt)}"></video>`;
+const film = (n, label, p = '') => `<div class="film"${p}><video controls playsinline preload="none" poster="~/assets/video/${n}.webp" src="~/assets/video/${n}.mp4" aria-label="${esc(label)}"></video><button aria-label="Play: ${esc(label)}"></button></div>`;
+const L = s => brands.find(b => b.slug === s);
+const a = (s, t) => `<a class="go" href="~/${s}/">${t}</a>`;
+const contactFacts = `<dl class="facts"><dt>Visit</dt><dd>${co.legal}<br>${co.address.join('<br>')}</dd><dt>Phone</dt><dd><a href="${tel(co.phone)}">${co.phone}</a></dd><dt>Fax</dt><dd>${co.fax}</dd><dt>Email</dt><dd><a href="mailto:${co.email}">${co.email}</a></dd></dl>`;
+const form = (subject, note, btn) => `<form data-to="${co.email}" data-subject="${subject}" action="mailto:${co.email}" method="post" enctype="text/plain">
+<label>Name<input name="your-name" autocomplete="name" required></label><label>Phone<input name="your-phone" type="tel" autocomplete="tel" required></label><label>Email<input name="your-email" type="email" autocomplete="email" required></label><label>Message<textarea name="your-message" rows="6" required></textarea></label>
+<button class="btn">${btn}</button><small>${note}</small><output></output></form>`;
+
+/* ---------- home ---------- */
+const slides = [
+  ['hananoil', 'hanan-sfo', 'Hanan', 'Pure sunflower oil, in 1.5 and 5 litres.', '#ffd43a'],
+  ['hananoil', 'hanan-olive', 'Hanan', 'Sunflower oil blended with olive oil.', '#c9da5b'],
+  ['lamia-cooking-oil', 'lamia-1', 'Lamia', 'Sunflower, corn, blended corn and virgin olive.', '#ffb02e'],
+  ['z-light', 'z-light', 'Z-light', 'Light in texture, neutral in taste.', '#bcd4ff'],
+  ['frai-nakhil', 'nakhil', 'Frai Nakhil', 'Palm olein, from 1.5 to 20 litres.', '#dcec5a'],
+  ['khlood-cooking-oil', 'khlood', 'Khlood', 'Palm olein that stays stable at high heat.', '#f79a3b'],
+  ['ufvo-oil', 'uf-sunflower', 'UFVO', 'Pure RBD sunflower and soybean oil.', '#ffe27a'],
+  ['ghoson-alsham', 'ghoson', 'Ghoson Alsham', 'Extra virgin olive oil, cold-pressed.', '#b7c56a'],
+];
+const shots = [
+  ['f-plant', 'Our home is Jeddah', 'Established in 2009-10 to manufacture, refine and pack a complete range of fats and vegetable oils.'],
+  ['f-tanks', 'Stored', 'Oil waits in our own tank farm, right beside the plant.'],
+  ['f-lab', 'Tested', 'Hygiene, quality and customer satisfaction are among the values we work by.'],
+  ['f-fill', 'Filled', 'The factory is equipped with the latest technologies and well-experienced staff.'],
+  ['f-cap', 'Sealed', 'Every step follows the provisions of health regulations.'],
+  ['f-tins', 'Packed', 'Bottles, tins, cartons and jerry cans, for homes and for industry.'],
+  ['f-stack', 'On its way', 'To customers across the MENA and Levant region.'],
+];
+const kit = [['chef', 'For chefs on the line'], ['fryer', 'For the deep fryer'], ['breakfast', 'For the breakfast table'], ['wok', 'For the hottest wok'], ['baking', 'For baking at home'], ['bakery', 'For bakeries, before sunrise']];
+page('', 'United Flowers | Edible oils and fats, made in Jeddah', 'United Flowers for Vegetable Oils manufactures, refines and packs edible oils and fats in Jeddah, Saudi Arabia: UniGold, Buttercup, Baker’s Street, Hanan, Linda, Saba, Lamia, Khlood, Z-light and more.', `
+<section class="pin" id="pour"><div class="stage"><canvas aria-hidden="true"></canvas>
+<div class="hero"><p class="ar" lang="ar">لحب الطبخ</p><h1>For the love of cooking</h1><p class="lead">Edible oils and fats, manufactured, refined and packed in Jeddah.</p></div>
+<div class="hint" aria-hidden="true"><i></i>Scroll to pour</div>
+<div class="cap"><p>It starts with a flower.</p></div><div class="cap"><p>And ends in kitchens across the MENA and Levant region.</p></div>
+</div></section>
+
+<section class="sec wrap"><p class="say">At United Flowers we value the ever-growing number of customers and consumers of our products.</p>
+<div><p class="lead" data-r>It motivates us to continuously realise our lasting endeavour to keep them satisfied. Our overall strength and expertise in manufacturing and distribution, constantly being improved to adapt to the modern techniques available in our field, remains fully committed to our ambition of household recognition for quality, value and convenience in the FMCG sector.</p><p data-r style="--i:1">${a('about-story', 'Read our story')}</p></div></section>
+
+<section class="pin" id="cut"><div class="stage"><div class="cutc"><canvas role="img" aria-label="A knife curling a slice from a block of butter"></canvas></div><div class="steps">
+<div><h2>Fats for every kind of baking</h2><p class="lead">Margarine, butter, blends, ghee and shortening, for bakers and for home.</p>${a('fat-range-products', 'See the fat range')}</div>
+<div><h2>Layers that lift</h2><p class="lead">UniGold sheets are exceptionally pliable and don’t crack during lamination.</p>${a('unigold-croissant-margarine-sheets', 'UniGold')}</div>
+<div><h2>Real buttery taste</h2><p class="lead">Buttercup is 99.9% milk fat. Baker’s Street and Hanan blend it with vegetable fats.</p><div class="links">${a('butter-cup', 'Buttercup')}${a('bakers-street', 'Baker’s Street')}${a('hanan', 'Hanan')}</div></div>
+<div><h2>Ghee, the traditional way</h2><p class="lead">Linda from pure cow’s milk. Saba with an authentic fenugreek, smoky taste.</p><div class="links">${a('linda-pure-butter-ghee', 'Linda')}${a('saba-vegetable-ghee', 'Saba')}</div></div>
+</div></div></section>
+
+<section class="pin" id="oils"><div class="stage"><div class="track">
+<div class="slide txt" data-c="#ffc914" style="--c:#ffc914"><div><h2>An oil for every kitchen</h2><p class="lead">Sunflower, corn, canola, soybean, palm olein and olive.</p>${a('oil-range-products', 'See the oil range')}</div></div>
+${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:${c}"><span class="ghost" aria-hidden="true">${n.split(' ')[0]}</span><div><h3>${n}</h3><p class="lead">${t}</p>${a(s, 'See ' + n)}</div>${img(im, L(s).name + ' pack')}</div>`).join('\n')}
+</div><div class="pips" aria-hidden="true"><i></i></div></div></section>
+
+<section class="dark"><div class="pin" id="plant"><div class="stage">${shots.map(([i, h, t], k) => `<div class="shot">${img(i, 'United Flowers factory: ' + h.toLowerCase())}<div>${k ? `<h3>${h}</h3>` : `<h2 style="font-size:clamp(38px,6.4vw,100px)">${h}</h2>`}<p>${t}</p></div></div>`).join('')}</div></div>
+<div class="wrap sec"><div class="filmhead"><h2 data-r>Watch the factory film</h2><p class="lead" data-r style="--i:1">From the air to the filling line, in one minute and fifty seconds.</p></div>${film('factory-film', 'United Flowers factory film', ' data-p="half"')}</div></section>
+
+<section class="sec wrap"><h2 data-r>Wherever food is made</h2><div class="kit">${kit.map(([v, c], i) => `<figure data-r="zoom" style="--i:${i % 3}">${loop(v, c)}<figcaption>${c}</figcaption></figure>`).join('')}</div></section>
+
+<section class="wrap" style="padding-bottom:clamp(72px,10vw,160px)"><h2 data-r>Our brands</h2><div class="mosaic">${[...new Map(listed.map(b => [b.logo || b.slug, b])).values()].map((b, i) => `<a href="~/${b.slug}/" data-r="zoom" style="--i:${i % 4}"${b.logo ? '' : ' class="w"'}>${b.logo ? img('l-' + b.logo, b.short || b.name) : `<b>${b.name}</b>`}</a>`).join('')}</div></section>
+
+<section class="sunny sec clip"><div class="wrap fan"><div><h2 data-r>Your name on our oils and fats</h2><p class="lead" data-r>Customers are equal partners of United Flowers. We also give them the opportunity to produce private labels under their own brand name.</p><div class="btns" data-r><a class="btn" href="~/contact-us/">Talk to us</a><a class="btn" style="background:var(--ink)" href="~/catalogue/">Open the catalogue</a></div></div>
+<div class="sheets" data-p="half">${[['13', -2], ['23', 2], ['09', -1], ['22', 1], ['01', 0]].map(([n, k]) => `<img src="~/assets/cat/${n}.webp" alt="" width="900" height="1273" loading="lazy" style="--k:${k}">`).join('')}</div></div></section>
+
+<section class="sec clip"><div class="wrap"><div class="filmhead" style="margin:0"><h2 data-r>Meet us at the exhibition</h2><p data-r>${a('gallery', 'See the gallery')}</p></div></div><div class="clip"><div class="strip">${['image4', 'image6', 'image1-1', 'image3-1', 'image1', 'image2'].map(n => img(`g-${n}-t`, 'The United Flowers team and visitors at our exhibition stand')).join('')}</div></div></section>
+
+<section class="dark sec"><div class="wrap two"><div><h2 data-r>Let’s talk oil</h2><p data-r style="margin-top:34px"><a class="btn sun" href="~/contact-us/">Send us a message</a></p></div>${contactFacts}</div></section>`);
+
+/* ---------- ranges ---------- */
+const rangePage = (slug, title, lead, list, extra = '') => page(slug, `${title} | United Flowers`, lead, `
+<section class="sunny"><div class="wrap head"><h1>${title}</h1><p class="lead">${lead}</p></div></section>
+<section class="wrap sec"><div class="range">${list.map(b => `<a href="~/${b.slug}/" style="--c:${b.bg}" data-r><div><h2>${b.name}</h2><p class="lead">${b.line}</p><span class="go">See products</span></div>${img(b.cut, b.name)}</a>`).join('')}</div></section>${extra}`);
+rangePage('fat-range-products', 'Fat range', 'Margarine, pure butter, butter blends, ghee and shortening, for bakeries, sweet makers and home kitchens.', fats);
+rangePage('oil-range-products', 'Oil range', 'Sunflower, corn, canola, soybean, palm olein and olive oils, from 250 ml bottles to 20-litre jerry cans.', oils, `
+<section class="bleed" data-p>${loop('wok', 'A chef tossing vegetables in a hot wok')}</section>
+<section class="wrap sec two"><h2 data-r>Cooking oil pack sizes</h2><div data-r>${table([['', '', '1.5 Ltr × 6', '', '', '2 years'], ['', '', '5 Ltr × 4', '', '', '2 years'], ['', '', '10 Ltr', '', '', '2 years'], ['', '', '15 kg', '', '', '2 years'], ['', '', '17 Ltr', '', '', '2 years']])}</div></section>`);
+
+/* ---------- brands ---------- */
+// portrait product photos sit beside the packaging table instead of being cropped to a banner
+const isSplit = b => b.range === 'oil' && b.rows && b.photo?.startsWith('p-');
+for (const b of brands) {
+  const sib = listed.filter(x => x.range === b.range && x.slug !== b.slug), rs = RANGES[b.range === 'fat' ? 0 : 1];
+  page(b.slug, `${b.name} | United Flowers`, b.line, `
+<section class="phero" style="--c:${b.bg}"><div class="wrap"><div><p class="crumb"><a href="~/${rs[0]}/">${rs[1]}</a></p><h1>${b.name}</h1><p class="lead">${b.line}</p><a class="btn" href="~/contact-us/">Ask for a quote</a></div>${img(b.cut, b.name, 'fetchpriority="high"')}</div></section>
+<div class="wrap" style="--c:${b.bg}">${b.items.map(i => {
+    const t = `${i.tag ? `<span class="tag">${i.tag}</span>` : ''}<h2>${i.title}</h2><p>${i.text}</p>${i.application ? `<h3>Application</h3><p>${i.application}</p>` : ''}${i.advantages ? `<h3>Advantages</h3><p>${i.advantages}</p>` : ''}${i.note ? `<h3>Butter blend range</h3><p>${i.note}</p>` : ''}${table(i.rows)}`;
+    return i.img ? `<section class="item"><div class="pic${i.cut ? ' c' : ''}" data-r="zoom">${img(i.img, i.title)}</div><div data-r>${t}</div></section>${i.video ? `</div><section class="bleed" data-p>${loop(i.video, i.video === 'ghee' ? 'Melted ghee being poured into a mixing bowl' : 'A knife curling a slice from a block of butter')}</section><div class="wrap" style="--c:${b.bg}">` : ''}` : `<section class="item solo" data-r>${t}</section>`;
+  }).join('')}</div>
+${isSplit(b) || b.items.at(-1).video ? '' : b.video ? `<section class="bleed" data-p>${loop(b.video, 'A chef tossing vegetables in a hot wok')}</section>` : b.photo ? `<section class="bleed" data-p>${img(b.photo, '')}</section>` : ''}
+${isSplit(b) ? `<section class="split"><div class="ph" data-p>${img(b.photo, b.name + ' photographed for the catalogue')}</div><div class="tx"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></div></section>` : b.rows ? `<section class="wrap sec"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></section>` : ''}
+${b.wide ? `<section class="wide" data-r>${img(b.wide, b.name + ' packs with their ingredients')}</section>` : ''}
+${b.yt ? `<section class="wrap" style="padding-block:clamp(60px,8vw,120px)"><div class="yt" style="background-image:url(~/assets/seq/pour-w-060.webp)"><button class="btn sun" data-id="${b.yt}">Play video from YouTube</button></div></section>` : ''}
+<section class="wrap sec"><h2 data-r>More from the ${b.range} range</h2><div class="more">${sib.map(x => `<a href="~/${x.slug}/" style="--c:${x.bg}">${img(x.cut, '')}<span>${x.name}</span></a>`).join('')}</div></section>`);
+}
+
+/* ---------- about ---------- */
+const li = x => x.map(t => `<li data-r>${t}</li>`).join('');
+page('about-story', 'Our story | United Flowers', 'United Flowers was established in 2009-10 in Jeddah and manufactures, refines and packs a complete range of fats and vegetable oils for the MENA and Levant region.', `
+<section class="phero" style="--c:var(--sun)"><div class="wrap"><div><h1>Our story</h1><p class="lead">Established in 2009-10 in Jeddah, to become one of the largest industrial companies specialised in manufacturing, refining and packing a complete range of fats and vegetable oils.</p></div>${img('factory-front', 'The United Flowers building in Jeddah', 'fetchpriority="high" style="border-radius:32px;filter:none"')}</div></section>
+<section class="wrap sec two start"><h2 data-r>From Jeddah to the MENA and Levant region</h2><div class="prose lead" data-r><p>The United Flowers factory is distinguished by being equipped with the latest technologies, and by well-experienced staff who follow all the provisions of health regulations and maintain high quality standards.</p><p>This enables the company to provide distinguished, stable, high-quality products that cover the needs of consumers and industrial customers, in the local as well as the international market.</p><p>Customers are equal partners of United Flowers: we also give them the opportunity to produce private labels under their own brand name.</p></div></section>
+<section class="bleed" data-p>${img('f-tanks', 'The tank farm at the United Flowers factory')}</section>
+<section class="wrap sec two start"><div data-r><h2>Mission</h2><p class="lead" style="margin-top:22px">To continuously contribute to society by maximising the value of healthy goods in terms of quality, price and delivery, in order to promote a healthy lifestyle.</p></div><div data-r style="--i:1"><h2>Vision</h2><p class="lead" style="margin-top:22px">To build a strong, favourable identity by producing and distributing healthy products of the oils and fats industry into all MENA regions.</p></div></section>
+<section class="dark sec"><div class="wrap two start"><h2 data-r>What we value</h2><ul class="vals">${li(['We conduct our business with all transparency and honesty, a sign of our integrity.', 'Hygiene, quality and customer satisfaction.', 'Hard work, dedication and achievement.', 'We earn the trust of those around us by honouring and respecting our employees, clients and partners.'])}</ul></div></section>
+<section class="wrap sec two start"><div><h2 data-r style="margin-bottom:30px">Goals</h2><ul class="list lead">${li(['To play our part in developing a healthy society.', 'To deliver our desired results.', 'To contribute in the market continuously with innovation and technology.'])}</ul></div><div><h2 data-r style="margin-bottom:30px">Objectives</h2><ul class="list lead">${li(['To be valued business partners for our clients.', 'To achieve excellence in everything we do.', 'To search for new and improved best practices.'])}</ul></div></section>
+<section class="wrap" data-r>${film('factory-film', 'United Flowers factory film')}</section>
+<section class="wrap sec two start"><h2 data-r>Quality policy and company scope</h2><div class="prose" data-r><p class="lead">We at UFVO are committed to producing and delivering safe and legal products with consistent quality, meeting customers’ expectations through continuous improvement of systems, by setting and monitoring objectives at relevant levels within the organisation.</p>
+<h3 style="margin:1.6em 0 .6em">Quality management system</h3><p>The scope of United Flowers for Vegetable Oils Company Ltd, Jeddah, is the processing, filling and packing of edible oil and fats. The company:</p><p>a) needs to demonstrate its ability to consistently provide product that meets customer and applicable statutory and regulatory requirements;</p><p>b) aims to enhance customer satisfaction through the effective application of the system, including processes for continual improvement of the system and the assurance of conformity to customer and applicable statutory and regulatory requirements.</p><p>Note 1: As per the international standard, the term “product” only applies to a) product intended for, or required by, a customer; b) any intended output resulting from the product realisation processes.</p><p>Note 2: Statutory and regulatory requirements can be expressed as legal requirements.</p></div></section>
+<section class="sunny sec"><div class="wrap" lang="ar"><h2 data-r style="letter-spacing:0;line-height:1.4">حول الشركة</h2><div class="prose lead" data-r style="max-width:44em;margin-top:24px"><p>تأسست شركة الزهور المتحدة لتصنيع الزيوت والدهون بالمملكة العربية السعودية بجدة عام 2009 بهدف أن تصبح واحدة من أكبر الشركات الصناعية المتخصصة في تصنيع وتكرير وتعبئة مجموعة كاملة من الدهون والزيوت النباتية.</p><p>وتمتد أعمالها إلى البلدان المجاورة في منطقة الشرق الأوسط وشمال أفريقيا ومنطقة الشام.</p><p>تتميز شركة الزهور المتحدة أيضًا بأحدث التقنيات وبفريق ذو خبرة عالية يلتزم بتطبيق جميع معايير وأحكام اللوائح الصحية والحفاظ على معايير الجودة العالمية.</p><p>وهذا يمكّن الشركة من تقديم منتجات عالية الجودة وثابتة لتلبي احتياجات سوق المستهلكين ومتطلبات العملاء الصناعيين في السوق المحلي والدولي.</p><p>ويُعتبر العملاء شركاء متساوون لشركة الزهور المتحدة حيث يُتيح للعملاء أيضًا فرصة إنتاج علامات تجارية خاصة بهم.</p></div></div></section>`);
+
+/* ---------- catalogue, gallery, careers, contact ---------- */
+const pg = n => String(n).padStart(2, '0');
+page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 32-page United Flowers product catalogue.', `
+<section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All 32 pages of our products, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (15 MB)</a></p></div></section>
+<section class="sec clip"><div class="wrap"><div class="book" role="group" aria-label="Catalogue flip book">${Array.from({ length: 16 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}"></div>`).join('')}</div>
+<div class="ctl"><button class="btn" id="pv">Previous</button><output id="pg" style="min-width:7em;text-align:center"></output><button class="btn" id="nx">Next</button></div></div>
+<div class="pages">${Array.from({ length: 32 }, (_, i) => `<img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">`).join('')}</div></section>`);
+
+const photos = [['image2-1', 'Our stand under the exhibition hall lights'], ['image4', 'Group photo at the stand'], ['image3-1', 'Visitors gathered beside our products'], ['image1-1', 'A meeting at the stand'], ['image6', 'A group around the table at the stand'], ['image5', 'A group at the stand, below the United Flowers sign'], ['image2', 'Talking with visitors at the counter'], ['image3', 'At the reception desk'], ['image1', 'Five people at the front of the stand']];
+page('gallery', 'Gallery | United Flowers', 'Video and photos of United Flowers at the Riyadh exhibition.', `
+<section class="sunny"><div class="wrap head"><h1>Gallery</h1><p class="lead">United Flowers at the Riyadh exhibition.</p></div></section>
+<section class="wrap sec">${film('exhibition', 'United Flowers at the Riyadh exhibition', ' data-p="half"')}</section>
+<section class="wrap" style="padding-bottom:clamp(72px,10vw,160px)"><div class="gal">${photos.map(([n, t]) => `<button data-full="~/assets/img/g-${n}.webp" data-r aria-label="Enlarge: ${t}">${img(`g-${n}-t`, t)}</button>`).join('')}</div></section>
+<dialog class="box" aria-label="Photo"><img alt=""><button class="x" aria-label="Close">×</button><button class="pv" aria-label="Previous photo">‹</button><button class="nx" aria-label="Next photo">›</button></dialog>`);
+
+page('careers', 'Careers | United Flowers', 'Apply to work with United Flowers for Vegetable Oils in Jeddah.', `
+<section class="bleed" data-p style="height:min(56svh,560px)">${img('careers', '', '')}</section>
+<section class="wrap sec two start"><div><h1 data-r>Work with us</h1><p class="lead" data-r style="margin-top:26px">Tell us who you are and the work you do. We earn the trust of those around us by honouring and respecting our employees, clients and partners.</p></div>${form('Career enquiry', 'This opens your email app with the message ready, so you can attach your CV before you send it.', 'Write the email')}</section>`);
+page('contact-us', 'Contact us | United Flowers', `Contact United Flowers in Jeddah: ${co.phone}, ${co.email}.`, `
+<section class="sunny"><div class="wrap head"><h1>Contact us</h1><p class="lead">Fill in your details to consult with us about our products and services.</p></div></section>
+<section class="wrap sec two start"><div data-r><h2>Jeddah</h2>${contactFacts}</div><div data-r style="--i:1"><h2 style="margin-bottom:30px">Leave us a message</h2>${form('Website enquiry', 'This opens your email app with the message ready to send.', 'Write the email')}</div></section>
+<iframe class="map" src="${esc(co.map)}" title="Map: ${co.legal}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`);
+
+const urls = ['', 'about-story', ...RANGES.map(r => r[0]), ...brands.map(b => b.slug), 'catalogue', 'careers', 'gallery', 'contact-us'];
+writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${SITE}${u ? u + '/' : ''}</loc></url>`).join('')}</urlset>\n`);
+writeFileSync(new URL('robots.txt', OUT), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
+console.log(urls.length + ' pages built');

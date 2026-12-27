@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://unitedflowers.biz/sitemap.xml
