@@ -73,7 +73,7 @@ ${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/send.php', b + 'send
 </body>
 </html>
 `;
-  if (isAr) html = toArabic(html);
+  if (isAr) html = toArabic(html).replace('!5m2!1sen!2sin', '!5m2!1sar!2ssa'); // the map in Arabic too
   html = html.replace('@@SWITCH@@', isAr ? `<a class="lang" href="${b}${p}" lang="en" hreflang="en">English</a>` : `<a class="lang" href="${b}ar/${p}" lang="ar" hreflang="ar">العربية</a>`)
     .replace('@@NAME@@', isAr ? `<p lang="en">${co.legal}</p>` : `<p lang="ar">${co.ar}</p>`).replace('@@HERO@@', HERO[lang]);
   if (lost) return writeFileSync(new URL('404.html', OUT), html.replace(/<link rel="(canonical|alternate)"[^>]*>\n?/g, '').replace('</title>', '</title>\n<meta name="robots" content="noindex">'));
