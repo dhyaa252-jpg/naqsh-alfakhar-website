@@ -131,8 +131,8 @@ form{display:grid;gap:18px}label{display:grid;gap:6px;font-size:15.5px;font-weig
 .prose p+p{margin-top:1.1em}[dir=ltr] [lang=ar]:not(.lang){direction:rtl}.hero .ar,.foot [lang]{line-height:1.5;text-align:start}[dir=ltr] :is(.hero,.foot) [lang=ar]{text-align:left}[dir=rtl] :is(.hero,.foot) [lang=en]{direction:ltr;text-align:right}
 
 /* products that move (assets/live.js) */
-.pic{position:relative}.live-w{position:absolute;overflow:clip;pointer-events:none;animation:live .18s both}@keyframes live{from{opacity:0}}.live-s{position:absolute;perspective:1100px}.live-b{position:absolute;inset:0;background:center/100% 100% no-repeat;will-change:transform}.live-sh{mix-blend-mode:multiply;transform-origin:50% 62%}
-.live-pack,.live-sun,.live-drop{position:absolute;background:center/100% 100% no-repeat;will-change:transform}.live-pack{transform-origin:50% 94%}
+.pic{position:relative}.live-w{position:absolute;overflow:clip;pointer-events:none;animation:live .18s both}@keyframes live{from{opacity:0}}.live-s{position:absolute;perspective:1100px}.live-b{position:absolute;inset:0;background:center/100% 100% no-repeat;will-change:transform}.live-sh{transform-origin:50% 62%}
+.live-p{position:absolute;background:center/100% 100% no-repeat;will-change:transform}.live-pack{transform-origin:50% 94%}
 .live-g{position:absolute;inset:0;opacity:0;background:linear-gradient(104deg,#fff0 40%,#ffffff66 49.5%,#fff0 59%) 50% 0/320% 100% no-repeat;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
 .oil{position:absolute;z-index:3;pointer-events:none;background:url(live/oil.webp) center/contain no-repeat}.ring{position:absolute;border-radius:50%;border:2px solid #fff;box-shadow:inset 0 0 14px #ffffff80;pointer-events:none}
 [data-hop]{will-change:rotate}.slide,.phero>div,.more a{perspective:1100px}

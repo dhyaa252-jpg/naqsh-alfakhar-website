@@ -1,30 +1,37 @@
 # Turns the layers from layers.py into the small files the website moves: assets/live/*.webp and live.json
 # Usage: python3 liveimg.py <layers folder> [folder with cat-NN.png backdrops]
-import sys,os,json,glob; import numpy as np; from PIL import Image,ImageFilter
-HERE=os.path.dirname(os.path.abspath(__file__)); L=os.path.abspath(sys.argv[1])+'/'; P=HERE+'/packs/'; O=os.path.abspath(HERE+'/../../united-flowers/assets/live')+'/'; os.makedirs(O,exist_ok=True)
+import sys,os,json,glob; from multiprocessing import Pool; from PIL import Image; from pack import P,shade,cut
+HERE=os.path.dirname(os.path.abspath(__file__)); L=os.path.abspath(sys.argv[1])+'/'; O=os.path.abspath(HERE+'/../../united-flowers/assets/live')+'/'; os.makedirs(O,exist_ok=True)
 sv=lambda i,n,q:i.save(O+n+'.webp',quality=q,method=6)
-def shadow(n):
-    # how much light each spot keeps once the pack stands there, per colour: multiplied over the backdrop
-    a,b=(np.asarray(Image.open(L+n+s).convert('RGB')).astype(float) for s in ('-s0.png','-s1.png')); r=np.clip((b+2)/(a+2),0,1); r=np.where(r>.985,1,r)
-    return Image.fromarray((r*255).round().astype('uint8')).filter(ImageFilter.GaussianBlur(1))
-out={}; need={}
-for f in sorted(glob.glob(L+'*.json')):
-    n=os.path.basename(f)[:-5]; j=json.load(open(f)); W,H=j['w'],j['h']; ls=[]; art=None
-    sv(Image.open(L+n+'-bg.png').convert('RGB'),n+'-bg',80); s={'r':round(H/W,5),'bg':n+'-bg.webp'}
-    if any(l['k']=='pack' for l in j['layers']): sv(shadow(n),n+'-sh',82); s['sh']=n+'-sh.webp'
+FALL={'sprout':.55,'i-olive':.80,'i-corn':.60,'i-soy':.72,'i-palm':.70,'i-oil':.80,'oils':.80}; RING={'i-oil','oils'}; SIZZLE={'khlood':(.44,.68,.42),'w-khlood':(.485,.74,.18),'shortening':(.70,.74,.20)}       # where a drop lands, whether it makes a ring, where a pan spits
+def scene(n):
+    j=json.load(open(L+n+'.json')); W,H=j['w'],j['h']; ls=[]; need={}; w=min(W,1200 if W>H else 900); k=w/W
+    sv(Image.open(L+n+'-bg.png').convert('RGB').resize((w,round(H*k)),Image.LANCZOS),n+'-bg',78); s={'r':round(H/W,5),'bg':n+'-bg.webp'}
+    if any(l['k']=='pack' for l in j['layers']): sv(shade(L,n,520),n+'-sh',82); s['sh']=n+'-sh.webp'
+    if n in FALL: s['fall']=FALL[n]
+    if n in RING: s['ring']=1
+    if n in SIZZLE: s['siz']=SIZZLE[n]
     for l in j['layers']:
-        o={k:round(l[k],5) for k in ('x','y','w','h','cx','cy','face') if k in l}; o['k']=l['k']
+        o={q:round(l[q],5) for q in('x','y','w','h','cx','cy') if q in l}; o['k']=l['k']
         if l['k']=='pack': o['f']='p-'+l['f']+'.webp'; need[l['f']]=max(need.get(l['f'],0),l['w']*(1240 if H>W else 2000))
         else:
-            art=art or Image.open(L+n+'-a.png').convert('RGBA'); b=(max(0,round(l['x']*W)-4),max(0,round(l['y']*H)-4),min(W,round((l['x']+l['w'])*W)+4),min(H,round((l['y']+l['h'])*H)+4))
-            c=art.crop(b); q=c.getbbox()
-            if not q: continue
-            b=(b[0]+q[0],b[1]+q[1],b[0]+q[2],b[1]+q[3]); name=f"{n}-{l['k']}{l['i']}"; sv(art.crop(b),name,84); o.update(f=name+'.webp',x=round(b[0]/W,5),y=round(b[1]/H,5),w=round((b[2]-b[0])/W,5),h=round((b[3]-b[1])/H,5))
+            c=cut(L,n,l,W,H)
+            if not c: continue
+            p,x,y=c; name=f"{n}-{l['i']}"; o.update(f=name+'.webp',x=round(x/W,5),y=round(y/H,5),w=round(p.width/W,5),h=round(p.height/H,5)); sv(p.resize((max(1,round(p.width*k)),max(1,round(p.height*k))),Image.LANCZOS),name,80)
         ls.append(o)
-    s['l']=ls; out[n]=s
-for n,w in need.items():
-    i=Image.open(P+n+'.webp').convert('RGBA'); w=min(i.width,round(w)); sv(i.resize((w,round(i.height*w/i.width)),Image.LANCZOS),'p-'+n,86)
-if len(sys.argv)>2:
-    for f in glob.glob(sys.argv[2]+'/cat-*.png'): sv(Image.open(f).convert('RGB').resize((900,1273),Image.LANCZOS),os.path.basename(f)[:-4],80)
-json.dump(out,open(O+'live.json','w'),separators=(',',':'))
-print(len(out),'scenes,',sum(os.path.getsize(f) for f in glob.glob(O+'*'))//1024,'KB in',len(os.listdir(O)),'files')
+    s['l']=ls; return n,s,need
+def pack(a):
+    n,w=a; i=Image.open(P+n+'.webp').convert('RGBA'); w=min(i.width,round(w)); sv(i.resize((w,round(i.height*w/i.width)),Image.LANCZOS),'p-'+n,86)
+def page(f): sv(Image.open(f).convert('RGB').resize((900,1273),Image.LANCZOS),os.path.basename(f)[:-4],78)
+if __name__=='__main__':
+    pages=glob.glob(sys.argv[2]+'/cat-*.png') if len(sys.argv)>2 else []; need={}; out={}
+    with Pool(int(os.environ.get('JOBS','2'))) as pool:
+        for n,s,q in pool.imap_unordered(scene,[os.path.basename(f)[:-5] for f in sorted(glob.glob(L+'*.json'))]):
+            out[n]=s
+            for a,b in q.items(): need[a]=max(need.get(a,0),b)
+        pool.map(pack,need.items()); pool.map(page,pages)
+    json.dump(dict(sorted(out.items())),open(O+'live.json','w'),separators=(',',':'))
+    keep={'live.json','oil.webp'}|{'p-'+n+'.webp' for n in need}|{os.path.basename(f)[:-4]+'.webp' for f in pages}|{f for s in out.values() for f in [s['bg'],s.get('sh')]+[l['f'] for l in s['l']] if f}
+    for f in os.listdir(O):
+        if f not in keep: os.remove(O+f)       # left over from an earlier version of a scene
+    print(len(out),'scenes,',sum(os.path.getsize(f) for f in glob.glob(O+'*'))//1024,'KB in',len(os.listdir(O)),'files')

@@ -13,21 +13,21 @@ const num = () => pages.length + 1;
 
 /* ---------- the brands, in order: left page picture, then what goes on the right page ---------- */
 const FAT = [
-  ['unigold-croissant-margarine-sheets', 'unigold-sheet', '#f8dccb', { cards: ['p-croissants', 'unigold-pastry', 'shortening'] }],
-  ['butter-cup', 'buttercup', '#dbe6f8', { band: 'p-cake', pos: '50% 62%' }],
-  ['bakers-street', 'bakers', '#e6dfef', { band: 'p-dough', pos: '50% 60%' }],
-  ['hanan', 'hanan-ghee', '#f8dfc0', { cards: ['hanan-butter', 'p-chicken@50% 45%'] }],
-  ['linda-pure-butter-ghee', 'linda', '#d5ead6', { band: 'baklava', pos: '50% 50%' }],
-  ['saba-vegetable-ghee', 'saba-ghee', '#f5ebc0', { cards: ['p-biryani', 'saba-margarine', 'saba-fenugreek'] }],
+  ['unigold-croissant-margarine-sheets', 'unigold-sheet', '#f8dccb', { cards: ['c-croissant', 'unigold-pastry', 'shortening'] }],
+  ['butter-cup', 'buttercup', '#dbe6f8', { band: 'b-buttercup', pos: '50% 50%' }],
+  ['bakers-street', 'bakers', '#e6dfef', { band: 'b-bakers', pos: '50% 50%' }],
+  ['hanan', 'hanan-ghee', '#f8dfc0', { cards: ['hanan-butter', 'c-rice'] }],
+  ['linda-pure-butter-ghee', 'linda', '#d5ead6', { band: 'b-linda', pos: '50% 50%' }],
+  ['saba-vegetable-ghee', 'saba-ghee', '#f5ebc0', { cards: ['c-pot', 'saba-margarine', 'saba-fenugreek'] }],
 ];
 const OIL = [
   ['hananoil', 'hanan-oil', '#ffeb9e', { cards: ['i-sunflower', 'hanan-canola', 'hanan-corn'] }],
   ['lamia-cooking-oil', 'lamia', '#ffdca3', { cards: ['lamia-sfo', 'lamia-corn', 'i-corn-lamia', 'i-olive'] }],
-  ['z-light', 'zlight', '#dce7ff', { cards: ['p-zlight@30% 60%', 'i-corn-z'] }],
-  ['khlood-cooking-oil', 'khlood', '#fcd3ad', { cards: ['w-khlood@36% 50%', 'i-palm', 'i-oil@50% 66%'] }],
-  ['frai-nakhil', 'nakhil', '#eff6b4', { band: 'p-nakhil', pos: '50% 74%' }],
-  ['ufvo-oil', 'uf-sunflower', '#ffe48a', { cards: ['w-ufvo@74% 50%', 'uf-soy'] }],
-  ['ghoson-alsham', 'ghoson', '#e2e9bd', { band: 'p-olive', pos: '50% 60%', tall: 0 }],
+  ['z-light', 'zlight', '#dce7ff', { cards: ['zlight-sfo', 'i-corn-z'] }],
+  ['khlood-cooking-oil', 'khlood', '#fcd3ad', { cards: ['khlood-tin', 'i-palm', 'i-oil'] }],
+  ['frai-nakhil', 'nakhil', '#eff6b4', { band: 'b-nakhil', pos: '50% 50%' }],
+  ['ufvo-oil', 'uf-sunflower', '#ffe48a', { cards: ['uf-tin', 'uf-soy'] }],
+  ['ghoson-alsham', 'ghoson', '#e2e9bd', { band: 'b-ghoson', pos: '50% 50%', tall: 0 }],
 ];
 const H = [['Item code', ''], ['Name', ''], ['Packaging', ''], ['Unit', ''], ['Per pallet', ''], ['Shelf life', '']].map(([e]) => [e, t(e)]);
 const table = rows => { const keep = H.map((_, i) => rows.some(r => r[i])); return `<table><thead><tr>${H.map(([e, a], i) => keep[i] ? `<th>${e}<span lang="ar">${a}</span></th>` : '').join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => !keep[i] ? '' : i === 1 ? `<td class="n">${c}<span lang="ar">${t(c)}</span></td>` : `<td>${i > 2 && c && /[A-Za-z]/.test(c) ? `${c}<span lang="ar">${t(c)}</span>` : c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; };
@@ -36,7 +36,7 @@ const foot = () => `<footer><span>unitedflowers.biz</span><b>${num()}</b></foote
 
 /* ---------- opening pages ---------- */
 add('full cover', `<img class="bg" src="${img('cover')}"><header><img class="logo" src="${img('logo')}"></header><div class="ct"><h1>Product catalogue</h1><h1 lang="ar">كتالوج المنتجات</h1></div>`);
-add('full', `<img class="bg" src="${img('i-olive')}"><div class="say"><h2>It starts with a&nbsp;plant.</h2><h2 lang="ar">تبدأ الحكاية بنبتة.</h2></div>`);
+add('full', `<img class="bg" src="${img('sprout')}"><div class="say"><h2>It starts with a&nbsp;plant.</h2><h2 lang="ar">تبدأ الحكاية بنبتة.</h2></div>`);
 const contents = { html: '' }; add('toc', ''); const TOC = pages.length - 1;
 const story = ['Established in 2009-10 in Jeddah, to become one of the largest industrial companies specialised in manufacturing, refining and packing a complete range of fats and vegetable oils.', 'The United Flowers factory is distinguished by being equipped with the latest technologies, and by well-experienced staff who follow all the provisions of health regulations and maintain high quality standards.', 'This enables the company to provide distinguished, stable, high-quality products that cover the needs of consumers and industrial customers, in the local as well as the international market.', 'Customers are equal partners of United Flowers: we also give them the opportunity to produce private labels under their own brand name.'];
 const aboutP = num();
@@ -64,7 +64,7 @@ const spread = ([slug, pic, tint, o]) => {
 const guide = (title, rowsG, tint, note) => add('guide', `<div class="in"><div class="gh"><h2>${title[0]}</h2><h2 lang="ar">${title[1]}</h2></div><table class="g"><tbody>${rowsG.map(([e, a, list]) => `<tr><th>${e}<span lang="ar">${a}</span></th><td>${list.map(([n, s]) => `<span class="chip">${n}<em>${where_(s)}</em></span>`).join('')}</td></tr>`).join('')}</tbody></table></div>${foot()}`, `--t:${tint}`);
 const where_ = s => `@@${s}@@`;
 
-add('full brand', `<img class="bg" src="${img('i-butter')}"><div class="nm big"><h2>Fats</h2><h2 lang="ar">الدهون</h2></div><div class="q"><p>Every feast has its secret.</p><p lang="ar">لكل وليمة سرّها.</p></div>`); const fatP = num() - 1;
+add('full brand', `<img class="bg" src="${img('fats')}"><div class="nm big"><h2>Fats</h2><h2 lang="ar">الدهون</h2></div><div class="q"><p>Every feast has its secret.</p><p lang="ar">لكل وليمة سرّها.</p></div>`); const fatP = num() - 1;
 const U = 'unigold-croissant-margarine-sheets', BC = 'butter-cup', BS = 'bakers-street', HF = 'hanan', LN = 'linda-pure-butter-ghee', SB = 'saba-vegetable-ghee';
 guide(['Which fat for what?', 'أي دهن لأي استخدام؟'], [
   ['Croissants', 'الكرواسان', [['UniGold sheets', U], ['Buttercup', BC]]],
@@ -77,13 +77,13 @@ guide(['Which fat for what?', 'أي دهن لأي استخدام؟'], [
   ['Deep frying', 'القلي العميق', [['UniGold liquid shortening', U]]],
 ], '#fbeeb8');
 FAT.forEach(spread);
-add('full brand', `<img class="bg" src="${img('i-sunflower')}"><div class="nm big"><h2>Oils</h2><h2 lang="ar">الزيوت</h2></div><div class="q"><p>Every meal starts with a drop.</p><p lang="ar">كل وجبة تبدأ بقطرة.</p></div>`); const oilP = num() - 1;
+add('full brand', `<img class="bg" src="${img('oils')}"><div class="nm big"><h2>Oils</h2><h2 lang="ar">الزيوت</h2></div><div class="q"><p>Every meal starts with a drop.</p><p lang="ar">كل وجبة تبدأ بقطرة.</p></div>`); const oilP = num() - 1;
 const HO = 'hananoil', LM = 'lamia-cooking-oil', ZL = 'z-light', KH = 'khlood-cooking-oil', FN = 'frai-nakhil', UF = 'ufvo-oil', GH = 'ghoson-alsham';
 const plant = (n, e, a, list) => [`<img src="${img(n)}">${e}`, a, list];
 guide(['Which plant, which oil?', 'من أي نبتة يأتي زيتك؟'], [
   plant('i-sunflower', 'Sunflower', 'دوار الشمس', [['Hanan', HO], ['Lamia', LM], ['Z-light', ZL], ['UFVO', UF]]),
-  plant('i-corn-lamia', 'Corn', 'الذرة', [['Hanan', HO], ['Lamia', LM], ['Z-light', ZL]]),
-  plant('hanan-canola', 'Canola', 'الكانولا', [['Hanan', HO]]),
+  plant('i-corn', 'Corn', 'الذرة', [['Hanan', HO], ['Lamia', LM], ['Z-light', ZL]]),
+  plant('i-canola', 'Canola', 'الكانولا', [['Hanan', HO]]),
   plant('i-soy', 'Soybean', 'الصويا', [['UFVO', UF]]),
   plant('i-palm', 'Palm olein', 'أولين النخيل', [['Khlood', KH], ['Frai Nakhil', FN]]),
   plant('i-olive', 'Olive', 'الزيتون', [['Ghoson Alsham', GH], ['Lamia', LM], ['Hanan blend', HO]]),
@@ -92,7 +92,7 @@ OIL.forEach(spread);
 
 /* ---------- closing pages ---------- */
 const plP = num();
-add('full brand', `<img class="bg" src="${img('i-oil')}"><div class="nm"><h2>Your name on our oils and fats</h2><h2 lang="ar">${t('Your name on our oils and fats')}</h2></div>`);
+add('full brand', `<img class="bg" src="${img('own')}"><div class="nm"><h2>Your name on our oils and fats</h2><h2 lang="ar">${t('Your name on our oils and fats')}</h2></div>`);
 const pl = 'Customers are equal partners of United Flowers. We also give them the opportunity to produce private labels under their own brand name.', cP = num();
 add('contact', `<div class="in">${two(pl, t(pl), 'line')}<div class="ct2"><div><h3>Contact us</h3><p>${co.legal}<br>${co.address.join('<br>')}</p><p>Phone ${co.phone}<br>Fax ${co.fax}<br>${co.email}<br>unitedflowers.biz</p></div><div lang="ar"><h3>${t('Contact us')}</h3><p>${co.ar}<br>${co.address.map(t).join('<br>')}</p><p>${t('Phone')} <bdi dir="ltr">${co.phone}</bdi><br>${t('Fax')} <bdi dir="ltr">${co.fax}</bdi><br><bdi dir="ltr">${co.email}</bdi></p></div></div><img class="qr" src="qr.svg"></div>${foot()}`, '--t:#ffc914');
 add('back', `<img class="logo" src="${img('logo')}"><p>For the love of cooking</p><p lang="ar">لحب الطبخ</p><img class="made" src="${img('saudi-made')}">`);

@@ -115,7 +115,7 @@ const slides = [
   ['ufvo-oil', 'uf-sunflower', 'UFVO', 'Pure RBD sunflower and soybean oil.', '#ffe27a'],
   ['ghoson-alsham', 'ghoson', 'Ghoson Alsham', 'Extra virgin olive oil, cold-pressed.', '#b7c56a'],
 ];
-const plants = [['sunflower', 'hananoil', 'Sunflower'], ['corn-z', 'z-light', 'Corn'], ['canola', 'hananoil', 'Canola'], ['soy', 'ufvo-oil', 'Soybean'], ['palm', 'khlood-cooking-oil', 'Palm olein'], ['olive', 'ghoson-alsham', 'Olive']];
+const plants = [['sunflower', 'hananoil', 'Sunflower'], ['corn', 'z-light', 'Corn'], ['canola', 'hananoil', 'Canola'], ['soy', 'ufvo-oil', 'Soybean'], ['palm', 'khlood-cooking-oil', 'Palm olein'], ['olive', 'ghoson-alsham', 'Olive']];
 const shots = [
   ['f-plant', 'Our home is Jeddah', 'Established in 2009-10 to manufacture, refine and pack a complete range of fats and vegetable oils.'],
   ['f-tanks', 'Stored', 'Oil waits in our own tank farm, right beside the plant.'],
@@ -207,7 +207,7 @@ page('about-story', 'Our story | United Flowers', 'United Flowers was establishe
 
 /* ---------- catalogue, gallery, careers, contact ---------- */
 // catalogue pages with a scene that can move, by page number
-const MOVES = { 2: 'i-olive', 10: 'unigold-sheet', 12: 'buttercup', 14: 'bakers', 16: 'hanan-ghee', 18: 'linda', 20: 'saba-ghee', 22: 'i-sunflower', 24: 'hanan-oil', 26: 'lamia', 28: 'zlight', 30: 'khlood', 32: 'nakhil', 34: 'uf-sunflower', 36: 'ghoson', 38: 'i-oil' };
+const MOVES = { 1: 'cover', 2: 'sprout', 8: 'fats', 10: 'unigold-sheet', 12: 'buttercup', 14: 'bakers', 16: 'hanan-ghee', 18: 'linda', 20: 'saba-ghee', 22: 'oils', 24: 'hanan-oil', 26: 'lamia', 28: 'zlight', 30: 'khlood', 32: 'nakhil', 34: 'uf-sunflower', 36: 'ghoson', 38: 'own' };
 const lv = n => MOVES[n] ? `<div class="lv" data-live="${MOVES[n]}" data-bg="cat-${pg(n)}.webp"></div>` : '';
 const pdfMB = Math.round(readFileSync(new URL('assets/united-flowers-catalogue.pdf', OUT)).length / 1048576);
 const pg = n => String(n).padStart(2, '0');

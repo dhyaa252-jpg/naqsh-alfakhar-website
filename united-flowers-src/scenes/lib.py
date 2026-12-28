@@ -170,9 +170,9 @@ def oilmat(d=1.0,c=(1.0,.80,.06)):
     if n in _m and n in bpy.data.materials: return _m[n]
     m=mat(n,'#ffffff',.0,trans=1,ior=1.36); t=m.node_tree; v=t.nodes.new('ShaderNodeVolumeAbsorption'); v.inputs['Color'].default_value=(*c,1); v.inputs['Density'].default_value=d; t.links.new(v.outputs[0],t.nodes['Material Output'].inputs['Volume']); return seethrough(m,'#ffe07a')
 def golden():
-    # for blue and green sets: part glass, part honey, so the drop stays gold instead of picking up the backdrop
+    # glowing gold that does not pick up the backdrop: lit rim, deeper middle, so it still reads as oil
     if 'golden' in _m and 'golden' in bpy.data.materials: return _m['golden']
-    m=mat('golden','#ffb300',.02,spec=.6,coat=1,sub=.6,subc='#ffa000',trans=.45,ior=1.36); _m['golden']=m; return m
+    m=mat('golden','#ffb400',.03,spec=.6,coat=1,sub=.55,subc='#ffae00'); t=m.node_tree; b=t.nodes['Principled BSDF']; f=t.nodes.new('ShaderNodeLayerWeight'); f.inputs['Blend'].default_value=.42; r=t.nodes.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=.0; e[0].color=lin('#ffd95a'); e[1].position=.85; e[1].color=lin('#e88400'); x=e.new(.42); x.color=lin('#ffb914'); t.links.new(f.outputs['Facing'],r.inputs['Fac']); t.links.new(r.outputs['Color'],b.inputs['Base Color']); t.links.new(r.outputs['Color'],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.22; _m['golden']=m; return m
 def drop(loc,r=.2,d=4,tail=False,sc=1,gold=False):
     me=sphere('drop',48,36,(lambda c:(c.x*r*(1-.0*c.z),c.y*r,c.z*r)) if not tail else (lambda c:(lambda k:(c.x*r*k,c.y*r*k,(c.z*r if c.z<0 else c.z*r*2.1)))(1 if c.z<0 else (1-c.z)**.55*(1+c.z)**.5))); return obj('drop',me,golden() if gold else oilmat(d),loc,sc=sc)
 def film(): return mat('honey','#f3a200',.04,spec=.6,coat=1,sub=.25,subc='#ffb400')
@@ -237,6 +237,6 @@ def camera(loc,to,lens=70,res=(1200,1200),fstop=None):
     s=bpy.context.scene; c=bpy.data.cameras.new('c'); c.lens=lens; o=bpy.data.objects.new('c',c); o.location=loc; o.rotation_euler=(V(to)-V(loc)).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o); s.camera=o; s.render.resolution_x,s.render.resolution_y=res
     if fstop: c.dof.use_dof=True; c.dof.focus_distance=(V(to)-V(loc)).length; c.dof.aperture_fstop=fstop
 def render(path,samples=96,threads=4):
-    s=bpy.context.scene; s.cycles.samples=samples; s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.02; s.render.threads_mode='FIXED'; s.render.threads=threads; s.cycles.max_bounces=8; s.cycles.transparent_max_bounces=12; s.cycles.caustics_reflective=False; s.cycles.sample_clamp_indirect=6
+    s=bpy.context.scene; s.cycles.samples=samples; s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.035; s.render.threads_mode='FIXED'; s.render.threads=threads; s.cycles.max_bounces=7; s.cycles.transparent_max_bounces=12; s.cycles.caustics_reflective=False; s.cycles.sample_clamp_indirect=6; s.cycles.film_transparent_glass=True
     s.cycles.use_denoising=True; s.cycles.denoiser='OPENIMAGEDENOISE'
     s.render.image_settings.file_format='PNG'; s.render.filepath=path; bpy.ops.render.render(write_still=True)

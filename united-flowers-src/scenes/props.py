@@ -5,7 +5,9 @@ actors=[]                                      # (kind, objects) that move on th
 def grab(fn,*a,**k):
     """run a builder and return every object it made"""
     b=set(bpy.data.objects); fn(*a,**k); return [o for o in bpy.data.objects if o not in b]
-def act(kind,fn,*a,**k): o=grab(fn,*a,**k); actors.append((kind,o)); return o
+def act(kind,fn,*a,**k):
+    if fn is drop: k["gold"]=True          # moving drops are cut out on their own, so they are solid gold rather than clear
+    o=grab(fn,*a,**k); actors.append((kind,o)); return o
 def proto(name,fn,*a,**k):
     """build once off stage, then place() as many copies as needed"""
     c=bpy.data.collections.get(name)
@@ -37,8 +39,12 @@ def wood(c1='#a86f3c',c2='#d9a566'):
     k='wood'+c1; new=k not in lib._m; m=mat(k,c1)
     if new or not m.get('w'): stretch(m,c1=c1,c2=c2); m['w']=1
     return m
+def lower(d):
+    o=bpy.data.objects.get('sweep')
+    if o: o.location.z=-d
 def table(z=0,front=-3.6,back=5,c1='#a86f3c',c2='#d9a566',w=26,n=9):
     """planks running left to right"""
+    lower(.34-z)
     d=(back-front)/n
     for i in range(n): box((w,d-.03,.3),wood(c1,c2),((i%3-1)*.8,front+d*(i+.5),z-.15),bev=.03)
 
@@ -46,19 +52,20 @@ def table(z=0,front=-3.6,back=5,c1='#a86f3c',c2='#d9a566',w=26,n=9):
 def frymesh(k):
     r=random.Random(k*7+1); L=r.uniform(1.0,1.75); w=r.uniform(.082,.105); bx,by=r.uniform(-.12,.12),r.uniform(-.1,.1); tw=r.uniform(-.3,.3); sq=lambda c:math.copysign(abs(c)**.42,c)
     def f(u,v):
-        a=u*2*pi+tw*v; e=min(1,(min(v,1-v)/.035+.02))**.5; s=sin(v*pi); return (w*e*sq(cos(a))+bx*s,w*e*sq(sin(a))+by*s,(v-.5)*L)
+        a=u*2*pi+tw*v; e=min(1,min(v,1-v)/.035)**.5; s=sin(v*pi); return (w*e*sq(cos(a))+bx*s,w*e*sq(sin(a))+by*s,(v-.5)*L)
     return grid(f'fry{k}',24,26,f,lambda u,v:mixc('#f6cb58','#c97a1c',max(0,1-min(v,1-v)/.13)*.75+.22*(.5+.5*cos(u*8*pi))*(.4+.6*sin(v*23+k))))
 def fry(loc,rot,sc=1,k=0): return obj('fry',bpy.data.meshes.get(f'fry{k%7}') or frymesh(k%7),vmat('fry',.5,sub=.15,subc='#ffc04a',spec=.35,bump=.25,bscale=16),loc,rot,sc)
 def fries(P,seed=1,sc=1):
     r=random.Random(seed); return [fry(p,(r.uniform(0,3),r.uniform(0,3),r.uniform(0,3)),sc*r.uniform(.85,1.15),i) for i,p in enumerate(P)]
 def croissant(loc,rot=(0,0,0),sc=1,seed=1):
+    g_=random.Random(seed); J=[g_.uniform(-.10,.10) for _ in range(12)]
     def g(u,v):
-        t=v*2-1; ph=u*2*pi; a=t*1.28; q=abs(t)*3.6+.16*cos(ph); w=q-math.floor(q); R=(.46*(1-abs(t)**2.0)**.72+.07)*(1.13-.17*w); return t,ph,a,w,R
+        t=v*2-1; ph=u*2*pi; a=t*1.62; q=(1-abs(t))*4.6+.42*sin(ph+1.1)*(1 if t>0 else -1)*.6; k=int(max(0,q)); w=q-math.floor(q); R=(.10+.40*sin(pi/2*min(1,(1-abs(t))*1.12))**1.25)*(.86+.24*w**.7+J[k%12]*.35); return t,ph,a,w,R
     def f(u,v):
-        t,ph,a,w,R=g(u,v); n=(sin(a),-cos(a)); rr=1.02+R*cos(ph); z=R*.88*sin(ph); return (n[0]*rr,n[1]*rr+.75,max(z,-.24)+.24)
+        t,ph,a,w,R=g(u,v); n=(sin(a),-cos(a)); B=.98-.16*abs(t); rr=B+R*cos(ph)*.92; z=R*.86*sin(ph); return (n[0]*rr*1.12,n[1]*rr+.6,max(z,-.20)+.20)
     def c(u,v):
-        t,ph,a,w,R=g(u,v); return mixc('#f0bd68','#a4530f',.12+.62*(1-w)**1.6+.22*max(0,sin(ph))) if w<.93 else mixc('#f6d594','#d89a44',.3)
-    m=obj('croissant',grid('croissant',64,150,f,c),vmat('crust',.36,sub=.06,subc='#d98a34',spec=.45,coat=.35,bump=.35,bscale=11),loc,rot,sc); return m
+        t,ph,a,w,R=g(u,v); top=max(0,sin(ph)); ln=.5+.5*sin(ph*34+w*9); k=.22+.72*w**1.1*(.35+.65*top)+.20*ln*w; return mixc('#f5d08a','#dd9a42',w/.14) if w<.14 else mixc('#e39a3c','#7a3606',k)
+    return obj('croissant',grid('croissant',80,220,f,c),vmat('crust',.34,sub=.06,subc='#d98a34',spec=.45,coat=.4,bump=.35,bscale=13),loc,rot,sc)
 def loaf(loc,rot=(0,0,0),L=1.5,r=.52,cuts=4,sc=1,seed=1,flour=.5):
     g=random.Random(seed); h=[g.uniform(0,6) for _ in range(6)]
     def cut(u,v): 
@@ -68,16 +75,16 @@ def loaf(loc,rot=(0,0,0),L=1.5,r=.52,cuts=4,sc=1,seed=1,flour=.5):
     def c(u,v):
         q=cut(u,v); ph=u*2*pi; n=.5+.5*sin(37*u*2+h[2])*sin(29*v*4+h[3]); a=mixc('#c98338','#7f3f0f',.25+.55*max(0,sin(ph))*(.6+.4*n)); b=mixc('#f3d8a4','#dba864',1-q); k=min(1,q*1.6); w=flour*(.35+.65*n)*max(0,sin(ph))**2*(1-k)*.62; F=lin('#fff6e6'); return [a[i]*(1-k)*(1-w)+b[i]*k+F[i]*w*(1-k) for i in range(4)]
     return obj('loaf',grid('loaf',72,120,f,c),vmat('bread',.72,spec=.25,sub=.05,subc='#d9924a',bump=.5,bscale=9),loc,rot,sc)
-def heap(loc,r=1,h=.5,m=None,seed=1,rough=.09,color='#fffaf0'):
+def heap(loc,r=1,h=.5,m=None,seed=1,rough=.09,color='#ece4d6'):
     g=random.Random(seed); from mathutils import noise as N; s=g.uniform(0,50)
     def f(u,v):
-        a=u*2*pi; R=r*v*(1+.12*sin(2*a+s)+.07*sin(5*a+s)); z=h*(1-v)**.9*(1-.12*v)+rough*N.noise((R*cos(a)*2.2+s,R*sin(a)*2.2,0))*(1-v**3)+.03*N.noise((R*cos(a)*9,R*sin(a)*9,s)); return (R*cos(a),R*sin(a),max(0,z*(1 if v<.97 else 0)))
-    return obj('heap',grid('heap',110,50,f),m or mat('flour',color,.95,spec=.05,sub=.1,subc='#ffffff',bump=.3,bscale=26),loc)
+        a=u*2*pi; R=r*v*(1+.12*sin(2*a+s)+.07*sin(5*a+s)); z=h*(1-v)**.9*(1-.12*v)+rough*N.noise((R*cos(a)*2.2+s,R*sin(a)*2.2,0))*(1-v**3)+.03*N.noise((R*cos(a)*9,R*sin(a)*9,s)); return (R*cos(a),R*sin(a),z if v<.97 else -.03)
+    return obj('heap',grid('heap',110,50,f),m or mat('flour'+color,color,.95,spec=.05,bump=.45,bscale=22),loc)
 def rosette(loc,r=1.0,h=1.5,turns=3.2,m=None,sc=1,star=7,rot=(0,0,0)):
     """a piped swirl"""
     n=int(turns*46)
     def f(u,v):
-        t=v; a=t*turns*2*pi; k=(1-t)**.78; R=r*.62*k; q=r*.40*(k*.92+.05)*min(1,(1-t)/.05+.12)*min(1,t/.02+.3); ph=u*2*pi+t*3; e=q*(1+.17*cos(star*ph)); c=(R*cos(a),R*sin(a)); return (c[0]+e*cos(ph)*cos(a),c[1]+e*cos(ph)*sin(a),r*.30+h*t**.94+e*sin(ph)*.92-r*.02)
+        t=v; a=t*turns*2*pi; k=(1-t)**.78; R=r*.62*k; q=r*.40*(k*.92+.05)*min(1,(1-t)/.05+.02)*min(1,t/.035)**.5; ph=u*2*pi+t*3; e=q*(1+.24*cos(star*ph)); c=(R*cos(a),R*sin(a)); return (c[0]+e*cos(ph)*cos(a),c[1]+e*cos(ph)*sin(a),r*.30+h*t**.94+e*sin(ph)*.92-r*.02)
     return obj('rosette',grid('rosette',star*14,n,f),m or buttermat(),loc,rot,sc)
 def buttermat(): return mat('butter','#fbdc6e',.34,sub=.45,subc='#ffe28a',spec=.45,coat=.12,bump=.05,bscale=7)
 def curl(loc,rot=(0,0,0),sc=1,turns=2.1,w=.75,seed=1):
@@ -85,7 +92,7 @@ def curl(loc,rot=(0,0,0),sc=1,turns=2.1,w=.75,seed=1):
     r=random.Random(seed); T=.035
     def f(u,v):
         s=v*2; o=1 if s<=1 else -1; t=s if s<=1 else 2-s; a=t*turns*2*pi; R=.12+.115*t*turns; R+=o*T*.5+.010*cos(u*pi*15)*o; ww=w*(.78+.22*sin(t*3)); return (R*cos(a),(u*2-1)*ww*.5+.10*t,R*sin(a))
-    return obj('curl',grid('curl',36,220,f),buttermat(),loc,rot,sc)
+    return obj('curl',grid('curl',36,220,f),mat('butter2','#fbdf78',.42,spec=.35,coat=.1),loc,rot,sc)
 def crumbs(P,seed=1,s=.035,name='pist',cols=('#8fae3c','#b9c95e','#6f8a2c')):
     r=random.Random(seed); M=[]
     for k,c in enumerate(cols):
@@ -164,15 +171,15 @@ def crown(loc,r=1.0,h=1.0,n=15,seed=2):
     def tip(u): x=u*n; i=int(x)%n; f=x-int(x)-.5+J[i]; return A[i]*math.exp(-(f/.21)**2)
     def f(u,v):
         s=v*2; q=s if s<=1 else 2-s; o=1 if s<=1 else -1; k=tip(u); R=r*(1+.28*q**1.6+.10*k*q**3)+o*T*(1-.55*q); z=h*(.42*q+.75*k*q**2.4); a=u*2*pi; return (R*cos(a),R*sin(a),z)
-    e=empty(loc); obj('crown',grid('crown',n*22,48,f),golden(),parent=e)
+    cm=mat('crownoil','#ffb300',.02,spec=.6,coat=1,sub=.6,subc='#ffa000',trans=.45,ior=1.36); e=empty(loc); obj('crown',grid('crown',n*22,48,f),cm,parent=e)
     for i in range(n):
-        a=(i+.5-J[i])/n*2*pi; R=r*(1.42+.10*A[i]); s=g.uniform(.055,.12); obj('cd',sphere('cd',20,14),golden(),(R*cos(a),R*sin(a),h*(.45+.78*A[i])+g.uniform(.05,.35)),sc=s,parent=e)
+        a=(i+.5-J[i])/n*2*pi; R=r*(1.42+.10*A[i]); s=g.uniform(.055,.12); obj('cd',sphere('cd',20,14),cm,(R*cos(a),R*sin(a),h*(.45+.78*A[i])+g.uniform(.05,.35)),sc=s,parent=e)
     return e
 def ripples(loc,R=3.4,n=5): return obj('rip',grid('rip',140,160,lambda u,v:(R*v*cos(u*2*pi),R*v*sin(u*2*pi),.075*cos(v*n*2*pi*1.15)*math.exp(-2.1*v)*(1 if v<.98 else 0)+.03*(1-v**6))),film(),loc)
 def seedling(loc,sc=1):
     e=empty(loc,sc=sc); g=mat('stem','#8cbf4a',.4,sub=.3,subc='#a8d860',spec=.4); t=tube([(0,0,-.2),(.02,0,.5),(-.03,0,1.05),(.0,0,1.5)],.06,g,'st',taper=lambda q:1.15-.35*q); t.parent=e; L=vmat('cot',.32,sub=.3,subc='#a6d860',spec=.5,coat=.25)
     for s,a,b,ln in((1,.62,.2,1.15),(-1,.75,-.15,1.05)):
-        w=.40; me=grid('cot',18,30,lambda u,v,s=s,a=a,b=b,ln=ln:(s*ln*v*cos(a*(1-v*1.35)),(u*2-1)*w*sin(pi*min(1,v*.93+.05))**.62+b*v,ln*v*sin(a*(1-v*.95))*1.05+.07*abs(u*2-1)**1.6-.02),lambda u,v:mixc('#c8e68a','#5fa02e',min(1,abs(u*2-1)*7*(1-.4*v)+.25))); obj('ct',me,L,(0,0,1.48),parent=e)
+        w=.40; me=grid('cot',18,30,lambda u,v,s=s,a=a,b=b,ln=ln:(s*ln*v*cos(a*(1-v*1.35)),(u*2-1)*w*.62*sin(pi*min(1,v*.93+.05))**.62+b*v,ln*v*sin(a*(1-v*.95))*1.05+.05*abs(u*2-1)**1.6-.02+(u*2-1)*w*.80*sin(pi*min(1,v*.93+.05))**.62),lambda u,v:mixc('#c8e68a','#5fa02e',min(1,abs(u*2-1)*7*(1-.4*v)+.25))); obj('ct',me,L,(0,0,1.48),parent=e)
     me=grid('tl',8,16,lambda u,v:((u*2-1)*.12*sin(pi*min(1,v*.94+.04)),.03*v,.42*v),lambda u,v:mixc('#dcf0a0','#8cc64a',v)); obj('tl',me,L,(.03,0,1.48),(0,.2,.6),parent=e); obj('tl',me,L,(-.03,0,1.48),(0,-.25,2.2),parent=e); return e
 def soil(R=9,seed=3):
     from mathutils import noise as N; m=mat('soil','#4a2c17',.95,noise=('#2c180b',5,.3,.7),bump=.9,bscale=10,spec=.1); obj('soil',grid('soil',150,150,lambda u,v:((u-.5)*R*2,(v-.5)*R*1.5,.22*N.noise(((u-.5)*R*.7,(v-.5)*R*.7,1))+.10*N.noise(((u-.5)*R*3,(v-.5)*R*3,5))+.75*math.exp(-(((u-.5)*R*2)**2+((v-.5)*R*1.5+.2)**2)/1.6)-.1)),m); g=random.Random(seed)
