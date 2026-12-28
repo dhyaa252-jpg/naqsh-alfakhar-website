@@ -22,7 +22,7 @@ def hanan_oil():
     r=random.Random(4); P=[(-2.05,-1.0,1.05,.74),(2.15,-1.25,.85,.66),(-2.35,.9,2.7,.72),(2.30,.8,2.75,.74)]
     for row in range(6):
         y=2.2+row*1.35; n=6+row; P+=[((k-(n-1)/2)*(1.12+.02*row)+r.uniform(-.22,.22),y+r.uniform(-.3,.3),1.75+.12*row+r.uniform(-.3,.35),.60+r.uniform(-.05,.1)) for k in range(n)]
-    stemflower(P,2,(0,1,2,3)); lower(.4); box((40,16,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts()
+    stemflower(P,2,(0,1,2,3)); lower(.4); box((40,24,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts()
     PK('hanan-5b',3.1,-.98,.45,0,shape='cyl',depth=1.2,base=.85); PK('hanan-olive',2.85,1.02,.2,0,**B); PK('hanan-sfo2',2.85,.12,-.6,0,**B)
 def lamia():
     table(0); PK('lamia-5',3.1,-.45,.7,0,shape='cyl',depth=1.2,base=.85); PK('lamia',2.85,.78,.35,0,**B)
@@ -31,7 +31,7 @@ def lamia():
     act('fly',tomato,(1.55,-1.35,0),(.05,.1,.4),.88); act('fly',tomato,(2.15,-.75,0),(0,0,1),.72); act('fly',lemon,(.72,-1.62,.29),(0,1.45,.5),.88); act('fly',lemon,(2.35,.45,.33),(0,1.4,-.4),1)
     [almond((-.95+.17*i,-2.0+.07*(i%3),.05),(1.5,0,i*1.1)) for i in range(6)]
 def zlight():
-    act('cloud',cloud,(-1.75,1.4,.9),.95,3); act('cloud',cloud,(1.95,1.9,1.75),.8,5); act('cloud',cloud,(2.0,-.9,-.35),.85,8); act('cloud',cloud,(-1.9,-1.1,-.45),.9,11); act('cloud',cloud,(.15,-1.6,-.75),1.05,14); act('cloud',cloud,(-.2,4.5,2.6),.8,21)
+    act('cloud',cloud,(-1.75,1.4,.9),.95,3); act('cloud',cloud,(1.95,1.9,1.75),.8,5); act('cloud',cloud,(2.0,-.9,-.35),.85,8); act('cloud',cloud,(-1.9,-1.1,-.45),.9,11); act('cloud',cloud,(.15,-2.3,-.80),1.0,14); act('cloud',cloud,(-.2,4.5,2.6),.8,21)
     lower(1.2); PK('zlight-big',3.25,.05,.1,.42,**B); cloud((.1,.6,-.45),1.0,17)
     [act('fly',drop,(x,y,z),q,3,gold=True) for x,y,z,q in((-1.35,-.4,2.75,.15),(1.45,-.3,3.0,.20),(1.75,-.5,1.95,.11),(-1.75,-.2,2.15,.10),(1.05,-.7,3.65,.09))]
 def khlood():
@@ -71,7 +71,7 @@ def dough(loc,rot=0,n=13,sc=1):
 def unigold_sheet():
     table(0,c1='#d9b48c',c2='#f0d6b4'); PK('unigold-sheet',2.45,.12,1.1,0,depth=.5,base=.95)
     fg(dough,(-1.55,-1.45,0),.22,9,.72); fg(croissant,(1.15,-1.45,.12),(.42,0,.15),1.05)
-    for i,(p,q,s) in enumerate((((-1.55,-1.3,.70),(.45,0,-.2),.66),((1.95,.1,3.15),(1.0,.3,.5),.62),((-1.95,.0,3.0),(1.0,-.3,-.4),.60))): act('fly',croissant,p,q,s,i+3)
+    for i,(p,q,s) in enumerate((((-1.55,-1.42,.50),(.40,0,-.2),.66),((1.95,.1,3.15),(1.0,.3,.5),.62),((-1.95,.0,3.0),(1.0,-.3,-.4),.60))): act('fly',croissant,p,q,s,i+3)
     fg(curl,(-.28,-2.05,.24),(0,0,.5),.62)
 def buttercup():
     from mathutils import noise as N; lower(.6)
@@ -98,8 +98,8 @@ def linda():
         lathe([(0,.0),(1.95,.0),(2.12,.16),(2.16,.16),(2.0,-.0),(0,-.02)],mat('brass','#d9a441',.25,metal=1),(-.05,-1.15,.03),seg=96)
         P=[(x*1.02,y*.66,0) for x,y in((-1.12,.62),(0,.62),(1.12,.62),(-.56,0),(.56,0),(-1.12,-.62),(0,-.62),(1.12,-.62),(-1.65,0),(1.65,0))]
         [baklava((-.05+x*.86,-1.15+y,.06),0,.80,i) for i,(x,y,z) in enumerate(P)]; [baklava((-.05+x*.86,-1.10+y,.54),0,.80,i+20) for i,(x,y) in enumerate(((-.56,.2),(.56,.2),(0,-.2)))]
+        g=random.Random(2); crumbs([(g.uniform(-1.3,1.2),g.uniform(-2.95,-2.55),.075) for _ in range(34)],5,.045)
     fg(tray); act('fly',baklava,(-.05,-1.05,1.02),0,.80,31); act('fly',baklava,(-2.0,.0,2.5),.4,.62,33); act('fly',baklava,(2.0,.0,2.75),-.3,.62,34)
-    g=random.Random(2); fg(crumbs,[(g.uniform(-2.5,2.5),g.uniform(-2.8,-2.2),.03) for _ in range(60)],5,.05)
 def saba_ghee():
     table(0,c1='#a9743f',c2='#d8a868'); PK('saba-ghee',2.75,.35,1.35,0,depth=1.4,base=.85)
     fg(copperpot,(-1.62,-1.35,0),.74,.80); act('fly',spoon,(-1.30,-1.25,.72),(1.05,.25,-.65),.70)
@@ -124,7 +124,7 @@ def sprout(): soil(); lower(.5); act('sun',seedling,(0,-.4,.50),1.42); act('drop
 def fats():
     lower(.2); plate((0,-.2,0),2.35,'#ffffff',1,.22); rosette((0,-.1,.06),1.75,2.7,3.6)
     for i,(p,q,s) in enumerate((((-1.35,-1.75,.42),(0,0,.4),.80),((1.35,-1.75,.42),(0,0,2.5),.76),((.05,-2.35,.24),(0,0,.1),.62),((-2.0,.2,2.9),(.4,.5,.5),.62),((2.0,.1,3.15),(-.3,-.5,1.0),.56))): act('fly',curl,p,q,s,2.1,.75,i)
-def oils(): ripples((0,-.2,0),6.5,7); crown((0,-.6,.0),1.35,1.75,17); act('drop',drop,(0,-.6,3.45),.42,3.2,True,gold=True); lower(.1)
+def oils(): ripples((0,-.2,0),6.5,7); crown((0,-.6,.0),1.35,1.75,17); act('drop',drop,(0,-.6,3.27),.42,3.2,True,gold=True); lower(.1)
 def label(n):
     im=bpy.data.images.load(os.path.join(HERE,'labels',n+'.png')); m=bpy.data.materials.new('lab'); m.use_nodes=True; t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im; b=m.node_tree.nodes['Principled BSDF']; m.node_tree.links.new(t.outputs['Color'],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.45; return m
 def quad(w,h,m,loc,rot=(0,0,0),curve=0):
@@ -142,7 +142,7 @@ def own():
 # ---------- one product at a time: each pack stands in what it is made of. The square crop keeps z from about -.4 to 4.2 ----------
 def corncobs(P): return [corn(p,(0,t,a),s,h,k+2) for k,(p,t,a,s,h) in enumerate(P)]
 def unigold_pastry():
-    table(0,c1='#d9b48c',c2='#f0d6b4'); PK('unigold-pastry',1.42,.05,.35,0,depth=.9,base=.93); PK('unigold-pastry',1.42,.2,1.25,1.30,depth=.5,base=.9); fg(dough,(-1.55,-1.6,0),.3,7,.66); fg(dough,(1.55,-1.75,0),-.35,5,.62); act('fly',croissant,(1.7,-1.55,.42),(.45,0,.3),.56); act('fly',croissant,(-1.95,.3,3.0),(1.0,-.3,-.4),.56); act('fly',croissant,(2.0,.3,2.95),(1.0,.3,.5),.52)
+    table(0,c1='#d9b48c',c2='#f0d6b4'); PK('unigold-pastry',1.42,.05,.35,0,depth=.9,base=.93); PK('unigold-pastry',1.42,.2,1.25,1.30,depth=.5,base=.9); fg(dough,(-1.55,-1.6,0),.3,7,.66); fg(dough,(1.55,-1.75,0),-.35,5,.62); act('fly',croissant,(1.62,-1.72,.30),(.40,0,.3),.56); act('fly',croissant,(-1.95,.3,3.0),(1.0,-.3,-.4),.56); act('fly',croissant,(2.0,.3,2.95),(1.0,.3,.5),.52)
 def shortening():
     table(0,c1='#d9b48c',c2='#f0d6b4'); PK('shortening',3.1,-.25,.7,0,depth=1.3,base=.92)
     def cook(): pan((1.15,-1.5,0),1.02,.4,.35); bubbles((1.15,-1.5,0),.84,70,4,z=.26); fries([(1.15+.5*cos(a),-1.5+.45*sin(a),.36) for a in range(7)],5,.55)
@@ -159,13 +159,13 @@ def canolafield(P,mv=()):
     for i,(x,y,z,s_) in enumerate(P):
         f=lambda:canola((x,y,z),(0,.05*sin(i*2),i),s_,i+3); act('sway',f) if i in mv else f()
 def hanan_canola():
-    lower(.4); box((40,16,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts(200); r=random.Random(2); canolafield([(-1.95,-.6,2.0,1.25),(1.95,-.7,1.85,1.25),(-1.35,1.0,3.0,1.2),(1.45,1.1,3.1,1.2),(-2.3,.6,2.7,1.2),(2.35,.5,2.65,1.2)]+[((k-3)*.85+r.uniform(-.2,.2),2.4+.9*(k%2),2.55+r.uniform(-.2,.4),1.1) for k in range(7)],(0,1,2,3)); PK('hanan-sfo',2.95,0,.1,0,**B)
+    lower(.4); box((40,24,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts(200); r=random.Random(2); canolafield([(-1.95,-.6,2.0,1.25),(1.95,-.7,1.85,1.25),(-1.35,1.0,3.0,1.2),(1.45,1.1,3.1,1.2),(-2.3,.6,2.7,1.2),(2.35,.5,2.65,1.2)]+[((k-3)*.85+r.uniform(-.2,.2),2.4+.9*(k%2),2.55+r.uniform(-.2,.4),1.1) for k in range(7)],(0,1,2,3)); PK('hanan-sfo',2.95,0,.1,0,**B)
 def hanan_corn():
     PK('hanan-corn',2.95,0,.3,.30,**B); corncobs([((-3.3,.6,.4),1.35,-1.3,1.15,True),((.9,1.3,.4),1.5,-1.75,1.2,True),((-2.6,1.5,.95),1.3,-1.5,1.1,False),((1.0,1.0,1.0),1.35,-1.2,1.1,False)])
     fg(corncobs,[((-2.7,-.9,.34),1.45,-1.35,1.0,False),((.1,-1.0,.34),1.5,-1.75,1.0,False),((-1.2,-1.6,.34),1.45,-1.45,.95,True)]); r=random.Random(5); k=mat('kern','#ffc61c',.25,sub=.2,subc='#ffd84a',coat=.4); me=lambda:sphere('kn',12,10,lambda c:(c.x*.085,c.y*.06,c.z*.10)); K=me()
     K.materials.append(k); fg(lambda:[obj('kn',K,None,(r.gauss(0,1.2),-2.3+r.gauss(0,.18),.07),(r.uniform(0,3),r.uniform(0,3),0)) for _ in range(70)]); [act('fly',lambda p=p:obj('kn',K,None,p,(1,1,0),1.6)) for p in((-1.6,-.6,2.6),(1.6,-.6,2.9),(1.85,-.8,2.1),(-1.95,-.7,1.9))]
 def lamia_sfo(p=('lamia-5',3.2,dict(shape='cyl',depth=1.2,base=.8))):
-    lower(.4); box((40,16,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts(200); r=random.Random(8)
+    lower(.4); box((40,24,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts(200); r=random.Random(8)
     stemflower([(-1.75,-.7,1.35,.80),(1.8,-.8,1.15,.74),(-1.85,.9,2.95,.78),(1.9,.9,2.85,.78)]+[((k-3)*1.05,2.6+.8*(k%2),2.3+r.uniform(-.3,.4),.66) for k in range(7)],3,(0,1,2,3)); PK(*p[:2],0,.2,0,**p[2])
 def uf_tin(): lamia_sfo(('uf-sunflower',3.0,dict(depth=1.5,base=.75)))
 def zlight_sfo(): lamia_sfo(('zlight-big',3.0,B))
@@ -184,12 +184,12 @@ def uf_soy(): PK('uf-soy',3.25,0,.5,.1,depth=1.6,base=.72); r=random.Random(9); 
 def palmheap(n=26,seed=2,sc=1.35,y0=-2.3,y1=-.9,w=1.35):
     r=random.Random(seed); [palmfruit((r.gauss(0,w),r.uniform(y0,y1),.22*sc+.34*r.random()*(1 if i%2 else 0)),(1.35+r.uniform(-.5,.5),r.uniform(-.4,.4),r.uniform(0,6)),sc*r.uniform(.9,1.1)) for i in range(n)]
 def olein_tin():
-    PK('khlood',3.25,0,.5,.1,depth=1.6,base=.78); r=random.Random(3); [palmfruit((x,y,.26),(1.3,.2*x,x*3),1.35) for x,y in((-2.3,.2),(2.35,.1),(-2.0,1.2),(2.1,1.3),(-2.6,-.4),(2.6,-.5))]; fg(palmheap); act('fly',palmfruit,(.75,-2.35,.42),(0,0,.4),1.5,True); [act('fly',palmfruit,p,(1.0,.5*i,i),1.1) for i,p in enumerate(((-2.0,-.4,2.6),(2.0,-.5,2.9)))]
+    PK('khlood',3.25,0,.5,.1,depth=1.6,base=.78); r=random.Random(3); [palmfruit((x,y,.26),(1.3,.2*x,x*3),1.35) for x,y in((-2.3,.2),(2.35,.1),(-2.0,1.2),(2.1,1.3),(-2.6,-.4),(2.6,-.5))]; fg(lambda:(palmheap(),palmfruit((.85,-2.75,.30),(0,0,.35),1.45,True))); [act('fly',palmfruit,p,(1.0,.5*i,i),1.1) for i,p in enumerate(((-2.0,-.4,2.6),(2.0,-.5,2.9)))]
 # plants on their own
 def i_sun(): lower(1.0); stemflower([(-1.35,.6,1.55,1.30),(1.45,.9,2.35,1.35),(-.15,-.9,.35,1.25),(-2.0,1.6,3.3,1.05),(.35,2.4,3.75,1.0),(2.2,-.4,.55,.95),(-2.3,-.5,.1,.9)],4,(0,1,2)); [act('fly',drop,(x,-1.6,z),q,3,gold=True) for x,z,q in((.55,3.35,.16),(-.9,3.0,.09))]
 def i_corn(): corncobs([((-3.0,.5,.45),1.4,-1.35,1.5,True),((.2,1.0,.45),1.5,-1.8,1.5,True),((-2.3,1.1,1.15),1.35,-1.5,1.4,False),((-1.9,.8,1.75),1.35,-1.7,1.3,True)]); corncobs([((-3.0,-1.1,.42),1.45,-1.35,1.35,False),((-.3,-1.2,.42),1.5,-1.75,1.35,True),((-1.7,-1.2,1.0),1.45,-1.5,1.25,False),((-1.5,-2.2,.38),1.45,-1.5,1.15,False)]); act('fly',drop,(.1,-.6,3.45),.34,3.2,True,gold=True); act('fly',drop,(-.75,-.6,3.1),.10,3,gold=True)
 def i_canola():
-    r=random.Random(6); lower(.4); box((40,16,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts(260); canolafield([(-1.0,-.5,2.05,1.75),(1.05,-.4,2.5,1.75),(.05,.6,3.35,1.6),(-2.0,.5,2.8,1.5),(2.1,.6,3.1,1.5),(.1,-1.2,1.25,1.5),(-1.9,-1.1,.9,1.4),(1.9,-1.2,1.0,1.4)]+[((k-3)*.9,2.0+.6*(k%2),2.9+r.uniform(-.4,.5),1.35) for k in range(7)],(0,1,2)); act('fly',drop,(.6,-1.6,4.05),.13,3,gold=True)
+    r=random.Random(6); lower(.4); box((40,24,.2),mat('grass','#93bf48',.9,noise=('#6f9f30',3,.3,.7),bump=.8,bscale=6),(0,4,-.12),bev=0); tufts(260); canolafield([(-1.0,-.5,2.05,1.75),(1.05,-.4,2.5,1.75),(.05,.6,3.35,1.6),(-2.0,.5,2.8,1.5),(2.1,.6,3.1,1.5),(.1,-1.2,1.25,1.5),(-1.9,-1.1,.9,1.4),(1.9,-1.2,1.0,1.4)]+[((k-3)*.9,2.0+.6*(k%2),2.9+r.uniform(-.4,.5),1.35) for k in range(7)],(0,1,2)); act('fly',drop,(.6,-1.6,4.05),.13,3,gold=True)
 def i_soy(): r=random.Random(7); [soypod((r.gauss(0,1.35),r.uniform(-2.2,1.0),.2+.55*max(0,1-abs(r.gauss(0,.8)))),(r.uniform(-.3,.3),.2,r.uniform(0,6)),r.uniform(2.6,3.2),2+i%2) for i in range(34)]; beans(0,-1.7,170,5,2.4,2.4); act('fly',soypod,(-1.0,-.5,2.75),(.5,.5,.6),2.6,3); act('fly',soypod,(1.15,-.5,2.3),(.4,.3,2.2),2.4,3); act('fly',drop,(.15,-.6,3.4),.32,3.4,True,gold=True)
 def i_palm(): palmheap(44,5,2.1,-2.2,1.4,1.5); palmheap(16,6,2.1,-.6,1.2,.9); act('fly',palmfruit,(1.05,-2.45,.62),(0,0,.35),2.35,True); act('fly',palmfruit,(-1.25,-.8,2.5),(1.0,.4,1),1.7); act('fly',drop,(.25,-.6,3.35),.34,3.2,True,gold=True)
 def i_olive(): r=random.Random(8); branch([(-3.2,.4,2.6),(-1.7,0,3.1),(-.2,-.2,3.0),(1.5,-.1,2.35)],26,1.0,5,9,1.75); [olive((r.gauss(0,1.25),r.uniform(-2.2,.9),.19+.28*(i%3>1)),(1.45,r.uniform(-.4,.4),r.uniform(0,6)),r.uniform(1.8,2.15),i%4==0) for i in range(64)]; branch([(2.9,-1.0,.5),(1.9,-1.6,.8),(.9,-1.9,.75),(0,-2.2,.45)],16,.9,9,3,1.6); [act('fly',olive,(x,-1.2,z),(.6,.4*i,i),1.9) for i,(x,z) in enumerate(((-1.35,1.75),(1.6,1.55)))]; act('fly',drop,(.2,-1.2,1.95),.26,3.4,True)
@@ -211,7 +211,7 @@ def w_olive():
     lower(.5); g=random.Random(3)
     for k,(y,z,d) in enumerate(((.55,-.31,1.6),(-.95,-.62,1.3),(-2.3,-.93,1.4))): [stone((2.05,d,.62),(-7+i*2.15+.6*k,y,z),(0,0,g.uniform(-.02,.02))) for i in range(8)]
     PK('ghoson-tin',2.55,-1.75,.65,0,depth=1.8,base=.7); PK('ghoson-4l',1.9,.55,.6,0,depth=1,base=.9); PK('ghoson-flat',2.1,1.95,.6,0,depth=.8,base=.9); PK('ghoson-bottle',2.65,-.42,.0,0,shape='cyl',depth=.55,base=.85); PK('ghoson-500',2.35,2.95,.2,0,shape='cyl',depth=.5,base=.85)
-    branch([(-6.6,.4,3.1),(-5.4,-.1,3.4),(-4.3,-.4,3.1),(-3.6,-.5,2.6)],22,.85,6,7,1.4); branch([(6.8,.3,2.9),(5.6,-.2,3.2),(4.6,-.4,2.9),(4.0,-.5,2.4)],20,.8,9,6,1.35)
+    branch([(-6.9,.4,1.9),(-5.7,-.1,2.25),(-4.6,-.4,2.0),(-3.9,-.5,1.5)],22,.85,6,7,1.4); branch([(7.0,.3,1.8),(5.8,-.2,2.15),(4.8,-.4,1.9),(4.2,-.5,1.4)],20,.8,9,6,1.35)
     bowl((-3.3,-.95,-.31),.6); [act('fly',olive,(x,y,-.17),(1.45,.2*i,1.3*i),1.35) for i,(x,y) in enumerate(((-2.4,-1.0),(-2.05,-1.15),(1.6,-1.0),(1.95,-.85),(2.3,-1.1),(4.0,-1.0),(4.35,-.9)))]
 def w_uf():
     K=('uf-jerry','uf-sunflower','uf-soy'); belt(-.35,.1,2.4,40); belt(1.85,3.6,1.5,40); lower(2)

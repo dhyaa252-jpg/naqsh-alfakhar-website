@@ -46,6 +46,7 @@ def table(z=0,front=-3.6,back=5,c1='#a86f3c',c2='#d9a566',w=26,n=9):
     """planks running left to right"""
     lower(.34-z)
     d=(back-front)/n
+    box((w,.10,1.4),wood(c1,c2),(0,front+.06,z-.72),bev=.02)       # the front edge, deep enough to reach the bottom of the picture
     for i in range(n): box((w,d-.03,.3),wood(c1,c2),((i%3-1)*.8,front+d*(i+.5),z-.15),bev=.03)
 
 # ---------- food ----------
@@ -148,7 +149,7 @@ def cloud(loc,sc=1,seed=1,n=16,flat=.55,w=1.7):
         x=g.gauss(0,w*.42); q=max(.28,.78-abs(x)*.24)*g.uniform(.75,1.1); c=bmesh.ops.create_icosphere(b,subdivisions=3,radius=q); d=V((x,g.uniform(-.3,.3),q*.55+g.uniform(0,.35)*(1-min(1,abs(x)/w))))
         for v in c['verts']: v.co+=d
     me=bpy.data.meshes.new('cloud'); b.to_mesh(me); b.free(); o=obj('cloud',me,mat('cloud','#ffffff',1,spec=0,sub=.35,subc='#ffffff'),loc,sc=(sc,sc,sc*.92)); x=o.modifiers.new('r','REMESH'); x.mode='VOXEL'; x.voxel_size=.055; x.use_smooth_shade=True; s=o.modifiers.new('s','SMOOTH'); s.iterations=7; s.factor=.8
-    t=bpy.data.textures.new('cl','CLOUDS'); t.noise_scale=.34; t.noise_depth=3; d=o.modifiers.new('d','DISPLACE'); d.texture=t; d.strength=.17; d.mid_level=.5; return o
+    t=bpy.data.textures.new('cl','CLOUDS'); t.noise_scale=.34; t.noise_depth=3; d=o.modifiers.new('d','DISPLACE'); d.texture=t; d.strength=.17; d.mid_level=.5; o.visible_shadow=False; o.visible_diffuse=False; return o
 def ribbon(pts,r=.14,m=None,taper=None): return tube(pts,r,m or golden(),'ribbon',10,taper or (lambda t:.25+.9*sin(pi*min(1,max(0,t)))**.6))
 def copperpot(loc,r=1.05,h=1.1,ghee=True,turn=0):
     m=mat('copper','#c8693a',.20,metal=1,bump=.10,bscale=6); e=empty(loc,(0,0,turn)); p=lambda t:r*(.86+.20*sin(t*pi*.92)); P=[(0,0)]+[(p(0)*i/4,0) for i in(2,3,4)]+[(p(i/14),h*i/14) for i in range(1,15)]+[(p(1)+.12,h+.05),(p(1)+.12,h+.09),(p(1)-.03,h+.06)]+[(p(1-i/14)-.045,h*(1-i/14)+.04) for i in range(1,14)]+[(0,.05)]; lathe(P,m,parent=e,seg=96)

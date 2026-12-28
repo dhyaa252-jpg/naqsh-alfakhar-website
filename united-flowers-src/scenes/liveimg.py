@@ -1,9 +1,9 @@
 # Turns the layers from layers.py into the small files the website moves: assets/live/*.webp and live.json
 # Usage: python3 liveimg.py <layers folder> [folder with cat-NN.png backdrops]
-import sys,os,json,glob; from multiprocessing import Pool; from PIL import Image; from pack import P,shade,cut
+import sys,os,json,glob; from multiprocessing import Pool; from PIL import Image; from pack import P,shade,cut,off
 HERE=os.path.dirname(os.path.abspath(__file__)); L=os.path.abspath(sys.argv[1])+'/'; O=os.path.abspath(HERE+'/../../united-flowers/assets/live')+'/'; os.makedirs(O,exist_ok=True)
 sv=lambda i,n,q:i.save(O+n+'.webp',quality=q,method=6)
-FALL={'sprout':.55,'i-olive':.80,'i-corn':.60,'i-soy':.72,'i-palm':.70,'i-oil':.80,'oils':.80}; RING={'i-oil','oils'}; SIZZLE={'khlood':(.44,.68,.42),'w-khlood':(.485,.74,.18),'shortening':(.70,.74,.20)}       # where a drop lands, whether it makes a ring, where a pan spits
+FALL={'sprout':.55,'i-olive':.80,'i-corn':.60,'i-soy':.72,'i-palm':.70,'i-oil':.80,'oils':.80}; RING={'i-oil','oils'}; REST={'nakhil':9,'linda':9,'own':.55,'saba-ghee':.62}; SIZZLE={'khlood':(.44,.68,.42),'w-khlood':(.485,.74,.18),'shortening':(.70,.74,.20)}       # where a drop lands, whether it makes a ring, where a pan spits
 def scene(n):
     j=json.load(open(L+n+'.json')); W,H=j['w'],j['h']; ls=[]; need={}; w=min(W,1200 if W>H else 900); k=w/W
     sv(Image.open(L+n+'-bg.png').convert('RGB').resize((w,round(H*k)),Image.LANCZOS),n+'-bg',78); s={'r':round(H/W,5),'bg':n+'-bg.webp'}
@@ -12,7 +12,8 @@ def scene(n):
     if n in RING: s['ring']=1
     if n in SIZZLE: s['siz']=SIZZLE[n]
     for l in j['layers']:
-        o={q:round(l[q],5) for q in('x','y','w','h','cx','cy') if q in l}; o['k']=l['k']
+        if off(l): continue
+        o={q:round(l[q],5) for q in('x','y','w','h','cx','cy') if q in l}; o['k']='rest' if l['k']=='fly' and l['y']+l['h']/2>REST.get(n,.69) else l['k']       # lying on something: lifting it would bare the dark spot under it
         if l['k']=='pack': o['f']='p-'+l['f']+'.webp'; need[l['f']]=max(need.get(l['f'],0),l['w']*(1240 if H>W else 2000))
         else:
             c=cut(L,n,l,W,H)
@@ -22,16 +23,18 @@ def scene(n):
     s['l']=ls; return n,s,need
 def pack(a):
     n,w=a; i=Image.open(P+n+'.webp').convert('RGBA'); w=min(i.width,round(w)); sv(i.resize((w,round(i.height*w/i.width)),Image.LANCZOS),'p-'+n,86)
+def worldnames():
+    import re; return set(re.findall(r"'([\w-]+)':\('#",open(HERE+'/worlds.py').read()))
 def page(f): sv(Image.open(f).convert('RGB').resize((900,1273),Image.LANCZOS),os.path.basename(f)[:-4],78)
 if __name__=='__main__':
-    pages=glob.glob(sys.argv[2]+'/cat-*.png') if len(sys.argv)>2 else []; need={}; out={}
+    pages=glob.glob(sys.argv[2]+'/cat-*.png') if len(sys.argv)>2 else []; need={}; out=json.load(open(O+'live.json')) if os.path.exists(O+'live.json') else {}       # worlds not rendered this time keep what they have
     with Pool(int(os.environ.get('JOBS','2'))) as pool:
         for n,s,q in pool.imap_unordered(scene,[os.path.basename(f)[:-5] for f in sorted(glob.glob(L+'*.json'))]):
             out[n]=s
             for a,b in q.items(): need[a]=max(need.get(a,0),b)
         pool.map(pack,need.items()); pool.map(page,pages)
-    json.dump(dict(sorted(out.items())),open(O+'live.json','w'),separators=(',',':'))
-    keep={'live.json','oil.webp'}|{'p-'+n+'.webp' for n in need}|{os.path.basename(f)[:-4]+'.webp' for f in pages}|{f for s in out.values() for f in [s['bg'],s.get('sh')]+[l['f'] for l in s['l']] if f}
+    out={n:s for n,s in out.items() if n in worldnames()}; json.dump(dict(sorted(out.items())),open(O+'live.json','w'),separators=(',',':'))
+    keep={'live.json','oil.webp'}|{f for f in os.listdir(O) if f.startswith('cat-')}|{f for s in out.values() for f in [s['bg'],s.get('sh')]+[l['f'] for l in s['l']] if f}
     for f in os.listdir(O):
         if f not in keep: os.remove(O+f)       # left over from an earlier version of a scene
     print(len(out),'scenes,',sum(os.path.getsize(f) for f in glob.glob(O+'*'))//1024,'KB in',len(os.listdir(O)),'files')

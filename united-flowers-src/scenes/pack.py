@@ -13,6 +13,7 @@ def cut(L,n,l,W,H,_c={}):
     k=L+n+f"-a{l['s']}.png"
     if k not in _c: _c.clear(); _c[k]=Image.open(k).convert('RGBA')
     b=(max(0,round(l['x']*W)-3),max(0,round(l['y']*H)-3),min(W,round((l['x']+l['w'])*W)+3),min(H,round((l['y']+l['h'])*H)+3)); c=_c[k].crop(b); q=c.getbbox(); return (c.crop(q),b[0]+q[0],b[1]+q[1]) if q else None
+def off(l): return l['x']>=.998 or l['x']+l['w']<=.002 or l['y']>=.998 or l['y']+l['h']<=.002      # wholly outside the frame
 def compose(L,n,width,parts=True):
     """the whole picture at the given width; parts=False leaves the empty backdrop"""
     j=json.load(open(L+n+'.json')); w,h=j['w'],j['h']; W,H=width,round(h*width/w); up=lambda i,s:i.resize(s,Image.LANCZOS); o=up(Image.open(L+n+'-bg.png').convert('RGB'),(W,H))
@@ -20,6 +21,7 @@ def compose(L,n,width,parts=True):
     if any(l['k']=='pack' for l in j['layers']): o=ImageChops.multiply(o,shadow(L,n).resize((W,H),Image.BICUBIC))
     o=o.convert('RGBA'); k=W/w
     for l in j['layers']:
+        if off(l): continue
         if l['k']=='pack': p=Image.open(P+l['f']+'.webp').convert('RGBA'); p=up(p,(round(l['w']*W),round(l['h']*H))); x,y=round(l['x']*W),round(l['y']*H)
         else:
             c=cut(L,n,l,w,h)
