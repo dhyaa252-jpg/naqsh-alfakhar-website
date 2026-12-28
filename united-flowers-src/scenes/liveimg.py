@@ -1,5 +1,5 @@
 # Turns the layers from layers.py into the small files the website moves: assets/live/*.webp and live.json
-# Usage: python3 liveimg.py <layers folder> [folder with cat-NN.png backdrops]
+# Usage: python3 liveimg.py <layers folder> [folder with cat-NN.png, the words of the catalogue's picture pages]
 import sys,os,json,glob; from multiprocessing import Pool; from PIL import Image; from pack import P,shade,cut,off
 HERE=os.path.dirname(os.path.abspath(__file__)); L=os.path.abspath(sys.argv[1])+'/'; O=os.path.abspath(HERE+'/../../united-flowers/assets/live')+'/'; os.makedirs(O,exist_ok=True)
 sv=lambda i,n,q:i.save(O+n+'.webp',quality=q,method=6)
@@ -30,7 +30,7 @@ def pack(a):
     n,w=a; i=Image.open(P+n+'.webp').convert('RGBA'); w=min(i.width,round(w)); sv(i.resize((w,round(i.height*w/i.width)),Image.LANCZOS),'p-'+n,86)
 def worldnames():
     import re; return set(re.findall(r"'([\w-]+)':\('#",open(HERE+'/worlds.py').read()))
-def page(f): sv(Image.open(f).convert('RGB').resize((900,1273),Image.LANCZOS),os.path.basename(f)[:-4],78)
+def page(f): sv(Image.open(f).convert('RGBA').resize((900,1273),Image.LANCZOS),os.path.basename(f)[:-4],88)
 if __name__=='__main__':
     pages=glob.glob(sys.argv[2]+'/cat-*.png') if len(sys.argv)>2 else []; need={}; out=json.load(open(O+'live.json')) if os.path.exists(O+'live.json') else {}       # worlds not rendered this time keep what they have
     with Pool(int(os.environ.get('JOBS','2'))) as pool:

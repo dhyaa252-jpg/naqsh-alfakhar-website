@@ -137,11 +137,11 @@ let html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>United F
 html = html.replace(/@@([\w-]+)@@/g, (_, s) => where[s]);
 writeFileSync(new URL('catalogue.html', HERE), html);
 console.log(pages.length + ' pages laid out');
-if (process.argv.includes('--backdrops')) {
-  // pages whose scene moves in the flip book, with the picture replaced by its empty backdrop: catalogue/bg/<name>.jpg -> catalogue/bg/cat-NN.png
+if (process.argv.includes('--words')) {
+  // the words of every picture page on a clear background, laid over the moving scene in the flip book: catalogue/bg/cat-NN.png
   const pw = createRequire('/opt/node22/lib/node_modules/')('playwright'), b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 1.2 });
-  writeFileSync(new URL('backdrops.html', HERE), html.replace(/(<img class="bg" src=")([\w-]+\.jpg)/g, (m, a, f) => existsSync(new URL('bg/' + f, HERE)) ? a + 'bg/' + f : m)); await p.goto(new URL('backdrops.html', HERE).href); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
-  for (const n of await p.evaluate(() => [...document.querySelectorAll('.page')].flatMap((e, i) => e.querySelector('.bg[src^="bg/"]') ? [i + 1] : []))) await p.locator('.page').nth(n - 1).screenshot({ path: new URL(`bg/cat-${String(n).padStart(2, '0')}.png`, HERE).pathname });
+  await p.goto(new URL('catalogue.html', HERE).href); await p.evaluate(() => document.fonts.ready); await p.addStyleTag({ content: 'html,body,.page{background:none!important}img.bg{visibility:hidden}' }); await p.waitForTimeout(400);
+  for (const n of await p.evaluate(() => [...document.querySelectorAll('.page')].flatMap((e, i) => e.querySelector('img.bg') ? [i + 1] : []))) await p.locator('.page').nth(n - 1).screenshot({ path: new URL(`bg/cat-${String(n).padStart(2, '0')}.png`, HERE).pathname, omitBackground: true });
   await b.close();
 } else if (!process.argv.includes('--html')) {
   let pw; try { pw = await import('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }

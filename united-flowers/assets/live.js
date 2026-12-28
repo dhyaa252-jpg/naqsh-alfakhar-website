@@ -26,11 +26,11 @@ const burst=(box,n,x,y,w,kinds,floor=1e5)=>{kinds=kinds?.length?kinds:['oil'];if
 /* ---------- a scene in layers: pack, fg (stands in front), fly (tumbles), rest (rocks where it lies), cloud, sway, sun, spin, drop (falls) ---------- */
 class Scene{
   constructor(host,im,name){Object.assign(this,{host,im,name,hot:false,px:0,py:0,ph:Math.random()*6})}
-  async load(){const j=(await scenes())[this.name];if(!j)return;const bg=this.host.dataset?.bg||j.bg,need=[bg,...(j.sh?[j.sh]:[]),...j.l.map(l=>l.f)];const ok=await Promise.all(need.map(pic));if(ok.includes(0)){this.busy=null;return}this.build(j,bg);return this.ready=true}
+  async load(){const j=(await scenes())[this.name];if(!j)return;const bg=j.bg,top=this.host.dataset?.top,need=[bg,...(top?[top]:[]),...(j.sh?[j.sh]:[]),...j.l.map(l=>l.f)];const ok=await Promise.all(need.map(pic));if(ok.includes(0)){this.busy=null;return}this.build(j,bg);return this.ready=true}
   build(j,bg){this.j=j;this.R=j.r;const w=this.win=el('live-w'),s=this.set=el('live-s',w);this.bg=el('live-b',s);this.bg.style.backgroundImage=`url(${base+bg+V})`;if(j.sh){this.sh=el('live-b live-sh',s);this.sh.style.backgroundImage=`url(${base+j.sh+V})`}
     this.parts=j.l.map((l,i)=>{const e=el('live-p live-'+l.k,s);e.style.cssText=`left:${l.x*100}%;top:${l.y*100}%;width:${l.w*100}%;height:${l.h*100}%;background-image:url(${base+l.f+V})`+(l.k==='sway'?`;transform-origin:${l.w*1>l.h*j.r*1.25?(l.x<.004?'0% 40%':l.x+l.w>.996?'100% 40%':'50% 100%'):'50% 100%'}`:l.k==='fg'?';transform-origin:50% 100%':l.k==='rest'?';transform-origin:50% 94%':l.cx!==undefined?`;transform-origin:${(l.cx-l.x)/l.w*100}% ${(l.cy-l.y)/l.h*100}%`:'');
       const o={...l,e,n:i,lift:l.k==='fly'?spr(70+i%4*14,6.5):spr(150,11),rx:spr(90,11),ry:spr(80,10),rz:spr(110,7),spin:spr(30,8),ox:spr(90,8),oy:spr(90,8),a:0};if(l.k==='pack'){o.gl=el('live-g',e);o.gl.style.webkitMaskImage=o.gl.style.maskImage=`url(${base+l.f+V})`}return o});
-    this.packs=this.parts.filter(p=>p.k==='pack');this.amb=spr(16,7);this.zoom=spr(60,12);this.sx=spr(60,12);this.sy=spr(60,12);this.im?this.im.after(w):this.host.append(w);this.fit()}
+    const top=this.host.dataset?.top;if(top)el('live-b live-top',w).style.backgroundImage=`url(${base+top+V})`;this.packs=this.parts.filter(p=>p.k==='pack');this.amb=spr(16,7);this.zoom=spr(60,12);this.sx=spr(60,12);this.sy=spr(60,12);this.im?this.im.after(w):this.host.append(w);this.fit()}
   /* line the layers up with the still picture, however it is cropped */
   fit(){const h=this.host,i=this.im;let x=0,y=0,w=h.clientWidth,H=h.clientHeight;if(i){x=i.offsetLeft;y=i.offsetTop;w=i.offsetWidth;H=i.offsetHeight}const cut=+(i?.dataset.cut||0),R=this.R;let sw=w,sh=w*R,sx=0,sy=-cut*sh;
     if(i&&!cut){const f=getComputedStyle(i),[a,b]=f.objectPosition.split(' ').map(parseFloat);if(f.objectFit==='cover'){const k=Math.max(w,H/R);sw=k;sh=k*R;sx=(w-sw)*a/100;sy=(H-sh)*b/100}}
@@ -84,7 +84,7 @@ class Hop{
 /* every event says whether it came from a mouse, pen, trackpad or finger, so an iPad with a trackpad gets both behaviours */
 const touchy=matchMedia('(hover:none),(pointer:coarse)').matches,saver=navigator.connection?.saveData;let last_='mouse';addEventListener('pointerdown',e=>last_=e.pointerType,true);
 const finger=e=>e.pointerType==='touch',stop=s=>{clearTimeout(s.tm);s.auto=false},play=(s,ms)=>{stop(s);s.auto=true;s.enter();s.tm=setTimeout(()=>{s.auto=false;s.leave()},ms)};
-const ready=s=>s.load&&scenes().then(m=>{const j=m[s.name];if(j)[s.host.dataset?.bg||j.bg,j.sh,...j.l.map(l=>l.f)].forEach(f=>f&&pic(f))});
+const ready=s=>s.load&&scenes().then(m=>{const j=m[s.name];if(j)[j.bg,s.host.dataset?.top,j.sh,...j.l.map(l=>l.f)].forEach(f=>f&&pic(f))});
 let turn=0;
 const living=new Map,alive=new IntersectionObserver(x=>x.forEach(e=>living.get(e.target)?.live(e.isIntersecting&&!saver)),{threshold:.12});
 root.addEventListener('motion',()=>{for(const s of living.values())if(s.ready){s.amb.to=s.on&&!paused()?1:0;run(s)}});

@@ -9,7 +9,7 @@ def sq(i,n): y=round(i.height*(.23 if n.startswith('i-') else .185)); return i.c
 def do(n):
     if n in WIDE: web(compose(L,n,1600),n); return n
     i=compose(L,n,1240)
-    if n in BRAND+OPEN+DISH: jpg(i,n); jpg(compose(L,n,1240,False),'bg/'+n,92)
+    if n in BRAND+OPEN+DISH: jpg(i,n)
     if n in ITEM+PLANT+['khlood-tin','uf-tin','zlight-sfo']: jpg(sq(i,n).resize((720,720),Image.LANCZOS),n)
     if n in BRAND+ITEM+['i-olive','i-palm']: web(sq(i,n).resize((1080,1080),Image.LANCZOS),'n-'+n)
     if n in BRAND+PLANT+DISH: web(i.resize((960,1358),Image.LANCZOS),'t-'+n,80)

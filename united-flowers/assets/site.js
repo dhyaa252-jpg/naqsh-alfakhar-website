@@ -23,6 +23,7 @@ if(still){if(calm)still.remove();else{const set=v=>{R.classList.toggle('paused',
 /* "What are you cooking?" */
 const cook=$('.cook');
 if(cook){const T=$$('[role=tab]',cook),P=$$('.dish',cook);let at=0;const go=(i,focus)=>{i=(i+T.length)%T.length;if(i===at)return;at=i;T.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;P[k].classList.toggle('on',k===i)});cook.style.setProperty('--c',P[i].dataset.c);const b=T[i],c=b.parentNode;c.scrollTo({left:b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'});if(focus)b.focus();requestAnimationFrame(()=>P[i].dispatchEvent(new Event('shown')))};
+  new IntersectionObserver((x,o)=>{if(x.at(-1).isIntersecting){o.disconnect();$$('.dish img',cook).forEach(m=>m.loading='eager')}},{rootMargin:'900px'}).observe(cook);
   T.forEach((t,i)=>{t.addEventListener('click',()=>go(i));t.addEventListener('keydown',e=>{const d={ArrowRight:S,ArrowLeft:-S,ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();go(at+d,true)}})});
   /* swipe the picture for the next dish */
   let x0=null,y0;cook.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.target.closest('.pic')){x0=e.clientX;y0=e.clientY}});cook.addEventListener('pointercancel',()=>x0=null);cook.addEventListener('pointerup',e=>{if(x0===null)return;const x=e.clientX-x0,y=e.clientY-y0;x0=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.4)go(at+(x<0?1:-1)*S)})}

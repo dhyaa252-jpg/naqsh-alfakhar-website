@@ -223,7 +223,7 @@ page('about-story', 'Our story | United Flowers', 'United Flowers was establishe
 /* ---------- catalogue, gallery, careers, contact ---------- */
 // catalogue pages with a scene that can move, by page number
 const MOVES = { 1: 'cover', 2: 'sprout', 8: 'fats', 10: 'unigold-sheet', 12: 'buttercup', 14: 'bakers', 16: 'hanan-ghee', 18: 'linda', 20: 'saba-ghee', 22: 'oils', 24: 'hanan-oil', 26: 'lamia', 28: 'zlight', 30: 'khlood', 32: 'nakhil', 34: 'uf-sunflower', 36: 'ghoson', ...Object.fromEntries(dishes.map((d, i) => [38 + i, 'd-' + d.id])), 46: 'own' };
-const lv = (n, front) => MOVES[n] ? `<div class="lv${front ? ' fr' : ''}" data-live="${MOVES[n]}" data-bg="cat-${pg(n)}.webp"></div>` : '';
+const lv = (n, front) => MOVES[n] ? `<div class="lv${front ? ' fr' : ''}" data-live="${MOVES[n]}" data-top="cat-${pg(n)}.webp"></div>` : '';
 const pdfMB = Math.round(readFileSync(new URL('assets/united-flowers-catalogue.pdf', OUT)).length / 1048576);
 const pg = n => String(n).padStart(2, '0');
 page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 48-page United Flowers product catalogue, in English and Arabic.', `
