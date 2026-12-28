@@ -116,7 +116,7 @@ D.querySelectorAll('.lv').forEach(h=>{const s=new Scene(h,null,h.dataset.live),l
   leaf.addEventListener('pointerleave',e=>{if(!finger(e))s.leave()});
   leaf.addEventListener('pointerdown',e=>{if(finger(e)&&open()){s.held=true;stop(s);s.move(e);s.poke(e)}});
   for(const n of['pointerup','pointercancel'])leaf.addEventListener(n,e=>{if(finger(e)&&s.held){s.held=false;play(s,2400)}});
-  leaf.addEventListener('click',e=>{if(last_==='touch'&&open())e.stopPropagation();else if(open()){stop(s);s.leave()}},true)});
+  leaf.addEventListener('click',e=>{if(last_==='touch'&&open()&&!(front&&!leaf.previousElementSibling))e.stopPropagation();/* the cover opens when tapped */else if(open()){stop(s);s.leave()}},true)});
 const book=D.querySelector('.book');
 book?.addEventListener('opened',()=>{for(const[s,open,leaf]of pagesOf)if(open()){if(!s.hot&&!paused())play(s,2600);s.live(true)}else{if(leaf.classList.contains('s')||leaf.previousElementSibling?.classList.contains('s'))ready(s);if(s.hot){stop(s);s.leave()}if(s.on)s.live(false)}});
 root.addEventListener('motion',()=>{for(const[s]of pagesOf)if(s.ready){s.amb.to=s.on&&!paused()?1:0;run(s)}});
