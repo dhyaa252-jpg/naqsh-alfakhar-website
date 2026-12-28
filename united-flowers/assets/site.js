@@ -16,10 +16,21 @@ matchMedia('(min-width:1021px)').addEventListener('change',e=>{if(e.matches&&top
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');seen.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});
 $$('[data-r]').forEach(e=>seen.observe(e));
 
+/* "Pause animations" in the footer: remembered from page to page */
+const R=D.documentElement,still=$('#still');
+if(still){if(calm)still.remove();else{const set=v=>{R.classList.toggle('paused',v);R.dispatchEvent(new Event('motion'));$$('video[data-src]').forEach(m=>v?m.pause():m.seen&&m.play().catch(()=>{}))};let kept=null;try{kept=localStorage.getItem('still')}catch{}if(kept)R.classList.add('paused');still.addEventListener('click',()=>{const v=!R.classList.contains('paused');set(v);try{v?localStorage.setItem('still','1'):localStorage.removeItem('still')}catch{}})}}
+
+/* "What are you cooking?" */
+const cook=$('.cook');
+if(cook){const T=$$('[role=tab]',cook),P=$$('.dish',cook);let at=0;const go=(i,focus)=>{i=(i+T.length)%T.length;if(i===at)return;at=i;T.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;P[k].classList.toggle('on',k===i)});cook.style.setProperty('--c',P[i].dataset.c);const b=T[i],c=b.parentNode;c.scrollTo({left:b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'});if(focus)b.focus();requestAnimationFrame(()=>P[i].dispatchEvent(new Event('shown')))};
+  T.forEach((t,i)=>{t.addEventListener('click',()=>go(i));t.addEventListener('keydown',e=>{const d={ArrowRight:S,ArrowLeft:-S,ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();go(at+d,true)}})});
+  /* swipe the picture for the next dish */
+  let x0=null,y0;cook.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.target.closest('.pic')){x0=e.clientX;y0=e.clientY}});cook.addEventListener('pointercancel',()=>x0=null);cook.addEventListener('pointerup',e=>{if(x0===null)return;const x=e.clientX-x0,y=e.clientY-y0;x0=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.4)go(at+(x<0?1:-1)*S)})}
+
 /* looping clips load and play only while on screen */
 /* phones and data-saver get the lighter copy of a looping video */
 const clip=v=>(Math.min(screen.width,screen.height)<=600||navigator.connection?.saveData)&&v.dataset.small||v.dataset.src;
-const loops=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:i})=>{if(i&&!calm){if(!v.src)v.src=clip(v);v.play().catch(()=>{})}else v.pause()}),{rootMargin:'150px'});
+const loops=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:i})=>{v.seen=i;if(i&&!calm){if(!v.src)v.src=clip(v);if(!R.classList.contains('paused'))v.play().catch(()=>{})}else v.pause()}),{rootMargin:'150px'});
 $$('video[data-src]').forEach(v=>{if(calm){v.src=clip(v);v.controls=true}loops.observe(v)});
 
 /* films with sound */

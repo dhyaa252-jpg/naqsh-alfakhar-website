@@ -1,7 +1,7 @@
 # The catalogue's pictures: one small world per brand. Usage: python worlds.py <scale> <samples> <threads> <output folder/> <name> [name...]
 # e.g.  python worlds.py .28 20 4 out/ hanan-oil      a quick look; layers.py makes the finished pictures and their moving parts
 # Pack photos are in packs/ and are shown unaltered. 1 unit = 10 cm. The top third of a tall picture stays calm: the headline goes there.
-import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); import lib,props; from props import *
+import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); import lib,props,dishes; from props import *
 def PK(n,h,x,y,z=0,**k): return lib.packimg(os.path.join(HERE,'packs',n+'.webp'),h,(x,y,z),**k)
 B=dict(shape='cyl',depth=.8,base=.7)
 def fg(fn,*a,**k): return act('fg',fn,*a,**k)          # stands in front of the packs; drifts a little with the mouse
@@ -194,14 +194,15 @@ def i_soy(): r=random.Random(7); [soypod((r.gauss(0,1.35),r.uniform(-2.2,1.0),.2
 def i_palm(): palmheap(44,5,2.1,-2.2,1.4,1.5); palmheap(16,6,2.1,-.6,1.2,.9); act('fly',palmfruit,(1.05,-2.45,.62),(0,0,.35),2.35,True); act('fly',palmfruit,(-1.25,-.8,2.5),(1.0,.4,1),1.7); act('fly',drop,(.25,-.6,3.35),.34,3.2,True,gold=True)
 def i_olive(): r=random.Random(8); branch([(-3.2,.4,2.6),(-1.7,0,3.1),(-.2,-.2,3.0),(1.5,-.1,2.35)],26,1.0,5,9,1.75); [olive((r.gauss(0,1.25),r.uniform(-2.2,.9),.19+.28*(i%3>1)),(1.45,r.uniform(-.4,.4),r.uniform(0,6)),r.uniform(1.8,2.15),i%4==0) for i in range(64)]; branch([(2.9,-1.0,.5),(1.9,-1.6,.8),(.9,-1.9,.75),(0,-2.2,.45)],16,.9,9,3,1.6); [act('fly',olive,(x,-1.2,z),(.6,.4*i,i),1.9) for i,(x,z) in enumerate(((-1.35,1.75),(1.6,1.55)))]; act('fly',drop,(.2,-1.2,1.95),.26,3.4,True)
 def i_oil():
-    bowl((0,-.8,0),1.55); palmheap(10,7,1.7,.6,1.6,2.0); act('drop',drop,(0,-.7,3.3),.34,3.2,True); [act('fly',drop,(x,-.7,z),q,3) for x,z,q in((-.85,2.45,.12),(.9,2.7,.09))]; fg(palmfruit,(-1.75,-2.0,.3),(1.35,.2,.8),1.6); fg(palmfruit,(1.7,-2.05,.3),(0,0,-.3),1.6,True)
+    bowl((0,-.8,0),1.55); r=random.Random(7); fg(lambda:[palmfruit((x,y,.28),(1.35+r.uniform(-.3,.3),r.uniform(-.3,.3),i*1.9),1.5) for i,(x,y) in enumerate(((-1.9,-2.2),(-1.35,-2.55),(-2.4,-1.6),(1.95,-2.15),(2.45,-1.5)))]+[palmfruit((1.25,-2.7,.33),(0,0,-.3),1.7,True)])
+    act('drop',drop,(0,-.7,3.45),.34,3.2,True); [act('fly',palmfruit,(x,-.9,z),(1+.4*i,.5*i,i),1.45,i%4==1) for i,(x,z) in enumerate(((-1.15,3.35),(1.2,3.1),(-1.85,2.45),(1.95,2.15),(-.85,2.2),(.85,1.95),(-2.2,3.5),(2.25,3.6)))]; [act('fly',drop,(x,-.7,z),q,3) for x,z,q in((-.45,2.75,.12),(.55,2.65,.09))]
 S={'hanan-oil':('#8fd0f2',hanan_oil),'lamia':('#ffb347',lamia),'zlight':('#9cc6f7',zlight),'khlood':('#ee6a2c',khlood),'nakhil':('#cdea3a',nakhil),'uf-sunflower':('#ffd84a',uf_sun),
  'ghoson':('#c6d884',ghoson),'unigold-sheet':('#f7b89a',unigold_sheet),'buttercup':('#9cc4f5',buttercup),'bakers':('#cbb8e8',bakers),'hanan-ghee':('#f7a45c',hanan_ghee),'linda':('#8ed6a2',linda),'saba-ghee':('#f6dd8c',saba_ghee),
  'unigold-pastry':('#f7b89a',unigold_pastry),'shortening':('#f3a486',shortening),'hanan-butter':('#f7a45c',hanan_butter),'saba-margarine':('#f6dd8c',saba_margarine),'saba-fenugreek':('#e9d27a',saba_fenugreek),
  'hanan-canola':('#8fd0f2',hanan_canola),'hanan-corn':('#ffd23c',hanan_corn),'lamia-sfo':('#ffb347',lamia_sfo),'lamia-corn':('#ffb347',lamia_corn),'i-corn-lamia':('#ff9f3a',lamia_blend),'i-corn-z':('#9cc6f7',zlight_corn),'uf-soy':('#d3e35e',uf_soy),'khlood-tin':('#ee7a3a',olein_tin),'uf-tin':('#ffd23c',uf_tin),'zlight-sfo':('#9cc6f7',zlight_sfo),
  'i-sunflower':('#8fd0f2',i_sun),'i-corn':('#ffcb2e',i_corn),'i-canola':('#8fc8f5',i_canola),'i-soy':('#b9dc7a',i_soy),'i-palm':('#f58a4a',i_palm),'i-olive':('#c6d884',i_olive),'i-oil':('#f58a4a',i_oil),
  'cover':('#ffc928',cover),'sprout':('#bfe08a',sprout),'fats':('#a8ccf8',fats),'oils':('#ffc21c',oils),'own':('#ffa25c',own)}
-CAM={'hanan-oil':((0,-14.5,2.7),(0,0,2.25),71),'uf-sunflower':((0,-14.5,4.3),(0,0,2.35),71),'cover':((0,-.22,17.5),(0,-.20,0),71),'sprout':((0,-14.5,3.4),(0,-.15,2.12),71),'oils':((0,-14.5,5.2),(0,-.15,1.75),71)}
+CAM={'d-eggs':((0,-13.6,6.4),(0,-.35,1.95),71),'d-kunafa':((0,-13.8,5.9),(0,-.35,1.95),71),'d-falafel':((0,-14.1,5.3),(0,-.25,2.0),71),'hanan-oil':((0,-14.5,2.7),(0,0,2.25),71),'uf-sunflower':((0,-14.5,4.3),(0,0,2.35),71),'cover':((0,-.22,17.5),(0,-.20,0),71),'sprout':((0,-14.5,3.4),(0,-.15,2.12),71),'oils':((0,-14.5,5.2),(0,-.15,1.75),71)}
 # ---------- wide pictures for the website ----------
 def w_lamia():
     table(0); PK('lamia-5',3.15,-1.35,.7,0,shape='cyl',depth=1.2,base=.85); PK('lamia',2.9,.05,.3,0,**B); PK('lamia-carton',2.45,2.1,.9,0,depth=1.3,base=.9)
@@ -232,6 +233,9 @@ def olives_laid():
     [olive((r.gauss(1.5,.8),r.gauss(-.75,.35),.17+.24*(i%4>2)),(1.45,r.uniform(-.4,.4),r.uniform(0,6)),r.uniform(1.4,1.7),i%5==0) for i in range(34)]
 def butterland():
     buttercup(); [curl(p,(0,.0,a),.72,2.1,.75,i) for i,(p,a) in enumerate((((-.55,-2.3,.30),.2),((-1.05,-1.35,.36),1.1),((1.0,-.6,.42),-.4)))]; rosette((-.1,-.4,.05),.85,1.35); rosette((2.9,-.2,.1),.6,.9); rosette((-3.0,-.3,.1),.6,.9)
+dishes.props_tufts=lambda n:tufts(n)
+S.update({'d-popcorn':('#ff9a86',dishes.d_popcorn),'d-donuts':('#ffb6d2',dishes.d_donuts),'d-cookies':('#93dcd4',dishes.d_cookies),'d-pancakes':('#a9d2ff',dishes.d_pancakes),'d-kunafa':('#ffcb74',dishes.d_kunafa),'d-salad':('#d3ecA0',dishes.d_salad),'d-eggs':('#ffe384',dishes.d_eggs),'d-falafel':('#f5bd8c',dishes.d_falafel),
+ 'i-sunflower':('#8fd0f2',lambda:dishes.p_sun(stemflower)),'i-corn':('#ffcb2e',dishes.p_corn),'i-canola':('#8fc8f5',lambda:dishes.p_canola(None)),'i-soy':('#b9dc7a',dishes.p_soy),'i-palm':('#f58a4a',dishes.p_palm),'i-olive':('#c6d884',dishes.p_olive)})
 S.update({'bread':('#cbb8e8',bread),'olives-laid':('#c6d884',olives_laid),'butterland':('#9cc4f5',butterland)})
 # ---------- close-ups without packs for the inside pages: scene, camera, size ----------
 CLOSE={'b-buttercup':('butterland',((0,-9.5,3.0),(0,-1.0,.65),58),(1400,740)),'b-bakers':('bread',((0,-9.5,3.6),(-.1,-.2,.35),56),(1400,740)),'b-linda':('linda',((0,-8.6,3.7),(-.05,-1.1,.50),62),(1400,740)),'b-nakhil':('nakhil',((0,-9.5,2.6),(0,-1.4,.75),62),(1400,740)),'b-ghoson':('olives-laid',((0,-9.5,3.8),(0,-.3,.30),56),(1400,740)),

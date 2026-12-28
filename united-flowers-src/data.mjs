@@ -121,3 +121,15 @@ export const company = {
   map: 'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d2258.3938007829943!2d39.2247886!3d21.4285347!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x15c3c942806c7ae7%3A0x6077c08832b8fcc1!2sUnited%20Flowers%20for%20Vegetable%20Oils%2C%20Co.%20Ltd.!5e1!3m2!1sen!2sin!4v1708773764289!5m2!1sen!2sin',
   place: 'https://maps.google.com/?cid=6951236241068719297',
 };
+
+// dishes for the catalogue and the home page's "What are you cooking?": the picture is scenes/dishes.py d_<id>; picks: [page, product, cut-out picture], each backed by that product's own description
+export const dishes = [
+  { id: 'popcorn', name: ['Popcorn', 'فشار'], say: ['Pop goes the evening.', 'سهرة تفرقع فرحًا.'], c: '#ff9a86', picks: [['hananoil', 'Hanan pure corn oil', 'hanan-corn']] },
+  { id: 'donuts', name: ['Doughnuts', 'دونات'], say: ['Golden outside, cloud inside.', 'ذهبية كالشمس، طرية كالغيم.'], c: '#ffb6d2', picks: [['unigold-croissant-margarine-sheets', 'Liquid shortening', 'shortening'], ['khlood-cooking-oil', 'Khlood palm olein', 'khlood']] },
+  { id: 'cookies', name: ['Cookies', 'كوكيز'], say: ['Still warm. Almost gone.', 'ما زالت دافئة، وكادت تنتهي.'], c: '#93dcd4', picks: [['bakers-street', 'Baker’s Street', 'bakers'], ['hanan', 'Hanan butter blend', 'hanan-butter']] },
+  { id: 'pancakes', name: ['Pancakes', 'بان كيك'], say: ['Stack up the morning.', 'صباحٌ من طبقات.'], c: '#a9d2ff', picks: [['hanan', 'Hanan butter blend', 'hanan-butter']] },
+  { id: 'kunafa', name: ['Kunafa', 'كنافة'], say: ['The sweetest reason to gather.', 'أحلى سببٍ للاجتماع.'], c: '#ffcb74', picks: [['linda-pure-butter-ghee', 'Linda', 'linda-range'], ['saba-vegetable-ghee', 'Saba vegetable ghee', 'saba-ghee']] },
+  { id: 'salad', name: ['Salad', 'سلطة'], say: ['Green, golden, fresh.', 'أخضر وذهبي وطازج.'], c: '#d3eca0', picks: [['ghoson-alsham', 'Ghoson Alsham', 'ghoson-range'], ['z-light', 'Z-light pure sunflower oil', 'z-light']] },
+  { id: 'eggs', name: ['Fried eggs', 'بيض مقلي'], say: ['Sunshine on a plate.', 'شمس الصباح في طبقك.'], c: '#ffe384', picks: [['hananoil', 'Hanan pure sunflower oil', 'hanan-sfo'], ['ufvo-oil', 'UFVO pure RBD sunflower oil', 'uf-sunflower']] },
+  { id: 'falafel', name: ['Falafel', 'فلافل'], say: ['Crisp to the last bite.', 'مقرمشة حتى آخر لقمة.'], c: '#f5bd8c', picks: [['frai-nakhil', 'Frai Nakhil', 'nakhil'], ['khlood-cooking-oil', 'Khlood palm olein', 'khlood']] },
+];
