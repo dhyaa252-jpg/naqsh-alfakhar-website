@@ -52,6 +52,9 @@ export const ar = {
   'Oil range': 'مجموعة الزيوت', 'Sunflower, corn, canola, soybean, palm olein and olive oils, from 250 ml bottles to 20-litre jerry cans.': 'زيوت دوار الشمس والذرة والكانولا والصويا وأولين النخيل والزيتون، من زجاجات 250 مل إلى جوالين 20 لترًا.',
   'See products': 'شاهد المنتجات', 'A chef tossing vegetables in a hot wok': 'طاهٍ يقلّب الخضار في مقلاة ساخنة', 'Cooking oil pack sizes': 'أحجام عبوات زيت الطبخ',
 
+  /* only where a host cannot send the forms (FORMS=mail) */
+  'Your message opens in your email app. Please attach your CV there before sending.': 'تُفتح رسالتك في تطبيق البريد لديك. نرجو إرفاق سيرتك الذاتية هناك قبل الإرسال.',
+
   /* ranges, search and display settings */
   'All products': 'جميع المنتجات', 'Our ranges': 'مجموعاتنا', 'Let’s work together': 'لنعمل معًا', 'Display settings': 'إعدادات العرض', 'Appearance': 'المظهر', 'Light': 'فاتح', 'Dark': 'داكن', 'Automatic': 'تلقائي', 'Text size': 'حجم الخط', 'A': 'أ', 'Small text': 'خط صغير', 'Normal text': 'خط عادي', 'Large text': 'خط كبير', 'Extra large text': 'خط كبير جدًا', 'Animations': 'الحركة', 'On': 'تشغيل', 'Off': 'إيقاف', 'All products | United Flowers': 'جميع المنتجات | الزهور المتحدة', 'Every United Flowers product in one place. Search by name, or choose a range.': 'جميع منتجات الزهور المتحدة في مكان واحد. ابحث بالاسم أو اختر مجموعة.', 'Search by name, or choose a range.': 'ابحث بالاسم أو اختر مجموعة.', 'Search products': 'ابحث في المنتجات', 'Ranges': 'المجموعات', 'All': 'الكل', 'Fats': 'الدهون', 'Oils': 'الزيوت', 'No products match. Try another word.': 'لا توجد منتجات مطابقة. جرّب كلمة أخرى.',
 

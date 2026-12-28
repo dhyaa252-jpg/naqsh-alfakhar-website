@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { brands, company as co, dishes, ranges } from './data.mjs';
 import { ar as AR, patterns } from './ar.mjs';
 const OUT = new URL('../united-flowers/', import.meta.url);
-const SITE = 'https://unitedflowers.biz/';
+// SITE=https://other.address/ builds for another address; FORMS=mail suits a host without PHP: the forms open the visitor's email app instead
+const SITE = process.env.SITE || 'https://unitedflowers.biz/', MAIL = process.env.FORMS === 'mail';
 // every file's address carries a short fingerprint of its contents, so a changed picture, script or PDF is fetched again even where browsers keep the old one for weeks
 const hash = b => createHash('md5').update(b).digest('hex').slice(0, 8), seen = new Map;
 const stamp = f => { if (!seen.has(f)) { const u = new URL(f, OUT); seen.set(f, existsSync(u) ? '?v=' + hash(readFileSync(u)) : ''); } return seen.get(f); };
@@ -56,7 +57,7 @@ function write(lang, slug, title, desc, body) {
 <link rel="icon" href="${b}assets/img/favicon.png">
 <link rel="preload" href="${b}assets/fonts/readex-pro-${isAr ? 'arabic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${b}assets/site.css">
-<script>{const c=document.documentElement.classList,g=k=>{try{return localStorage.getItem(k)}catch{}},m=q=>matchMedia(q).matches,t=g('theme'),z=g('size');c.add('js');if(!m('(prefers-reduced-motion:reduce)'))c.remove('calm');if(t==='dark'||t!=='light'&&m('(prefers-color-scheme:dark)')){c.add('night');document.querySelector('meta[name=theme-color]').content='#10160d'}if(z&&z!=='1')c.add('size'+z);if(g('still'))c.add('paused')}</script>${slug ? '' : `\n<script type="application/ld+json">${JSON.stringify(ORG)}</script>`}
+<script>{const c=document.documentElement.classList,g=k=>{try{return localStorage.getItem(k)}catch{}},m=q=>matchMedia(q).matches,t=g('theme'),z=g('size');c.add('js');if(!m('(prefers-reduced-motion:reduce)'))c.remove('calm');if(t==='dark'||t!=='light'&&m('(prefers-color-scheme:dark)')){c.add('night');document.querySelector('meta[name=theme-color]').content='#10160d'}if(z&&z!=='1')c.add('size'+z);if(g('still'))c.add('paused')}</script>${slug ? '' : `\n<script type="application/ld+json">${JSON.stringify([ORG, { '@context': 'https://schema.org', '@type': 'WebSite', name: isAr ? 'الزهور المتحدة' : 'United Flowers', alternateName: isAr ? co.ar : co.legal, url: url(lang), inLanguage: lang }])}</script>`}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -113,8 +114,8 @@ const film = (n, label, p = '') => `<div class="film"${p}><video controls playsi
 const L = s => brands.find(b => b.slug === s);
 const a = (s, t) => `<a class="go" href="~/${s}/">${t}</a>`;
 const contactFacts = `<dl class="facts"><dt>Visit</dt><dd>${co.legal}<br>${co.address.join('<br>')}</dd><dt>Phone</dt><dd><a href="${tel(co.phone)}">${co.phone}</a></dd><dt>Fax</dt><dd>${co.fax}</dd><dt>Email</dt><dd><a href="mailto:${co.email}">${co.email}</a></dd></dl>`;
-const form = (kind, subject, btn) => `<form action="~/send.php" data-to="${co.email}" data-subject="${subject}" method="post" enctype="multipart/form-data"><input type="hidden" name="form" value="${kind}"><input type="hidden" name="lang" value="@@LANG@@"><div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
-<label>Name<input name="your-name" autocomplete="name" maxlength="100" required></label><label>Phone<input name="your-phone" type="tel" autocomplete="tel" maxlength="40" required></label><label>Email<input name="your-email" type="email" autocomplete="email" maxlength="120" required></label>${kind === 'careers' ? '<label>Your CV<input name="cv" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg" required><small>One PDF, Word or JPEG file, up to 5 MB.</small></label>' : ''}<label>Message<textarea name="your-message" rows="6" maxlength="5000" required></textarea></label>
+const form = (kind, subject, btn) => `<form action="~/send.php" data-to="${co.email}" data-subject="${subject}" method="post" enctype="multipart/form-data"${MAIL ? ' data-way="mail"' : ''}><input type="hidden" name="form" value="${kind}"><input type="hidden" name="lang" value="@@LANG@@"><div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<label>Name<input name="your-name" autocomplete="name" maxlength="100" required></label><label>Phone<input name="your-phone" type="tel" autocomplete="tel" maxlength="40" required></label><label>Email<input name="your-email" type="email" autocomplete="email" maxlength="120" required></label>${kind === 'careers' && MAIL ? '<p>Your message opens in your email app. Please attach your CV there before sending.</p>' : ''}${kind === 'careers' && !MAIL ? '<label>Your CV<input name="cv" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg" required><small>One PDF, Word or JPEG file, up to 5 MB.</small></label>' : ''}<label>Message<textarea name="your-message" rows="6" maxlength="5000" required></textarea></label>
 <button class="btn">${btn}</button><output></output></form>`;
 
 /* ---------- home ---------- */

@@ -24,6 +24,10 @@ A pack photo is enough: tiles, product pages and catalogue pages place it on the
 
 Colours for light and dark, and the text sizes, are at the top of `united-flowers/assets/site.css` (`:root`, `.night`, `.size0` to `.size3`). Large areas keep only part of a brand's colour at night (`--keep`).
 
+## Building for another address
+
+`SITE=https://other.address/ FORMS=mail node build.mjs` writes that address into the canonical links, sitemap and sharing pictures. `FORMS=mail` is for a host without PHP: the forms open the visitor's email app instead of using `send.php`. Run plain `node build.mjs` afterwards to return to `unitedflowers.biz`, which is what the repository keeps.
+
 Page addresses match the previous WordPress site, so existing links keep working.
 
 Every page is built twice: English at `/page/` and Arabic, right to left, at `/ar/page/`. The button in the header switches between the two.
