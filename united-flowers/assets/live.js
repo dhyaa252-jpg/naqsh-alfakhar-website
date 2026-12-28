@@ -12,7 +12,7 @@ const spr=(k=120,c=13)=>({x:0,v:0,to:0,k,c}),step=(s,dt)=>{s.v+=((s.to-s.x)*s.k-
 const on=new Set;let raf=0,last=0;
 const tick=t=>{const dt=Math.min(.033,(t-last)/1000||.016);last=t;for(const s of on)if(!s.frame(dt/2,t)&&!s.hot)on.delete(s);else s.frame(dt/2,t);raf=on.size?requestAnimationFrame(tick):0};
 const run=s=>{on.add(s);if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
-const drops=(box,n,x,y,w,up=1)=>{for(let i=0;i<n;i++){const d=el('oil',box),a=(-90+(Math.random()-.5)*120)*Math.PI/180,p=(.5+Math.random()*.6)*w*up,dx=Math.cos(a)*p,dy=Math.sin(a)*p,s=w*(.055+Math.random()*.09);d.style.cssText=`left:${x}px;top:${y}px;width:${s}px;height:${s*1.42}px`;
+const drops=(box,n,x,y,w,up=1)=>{for(let i=0;i<n;i++){const d=el('oil',box),a=(-90+(Math.random()-.5)*120)*Math.PI/180,p=(.5+Math.random()*.6)*w*up,dx=Math.cos(a)*p,dy=Math.sin(a)*p,s=w*(.055+Math.random()*.09);d.style.cssText=`position:absolute;margin:0;padding:0;grid-area:auto;left:${x}px;top:${y}px;width:${s}px;height:${s*1.42}px`;
   const turn=dx/w*70,q=[];for(let k=0;k<=12;k++){const t=k/12;q.push({transform:`translate(-50%,-50%) translate(${dx*t}px,${dy*2.1*t+w*1.75*t*t}px) rotate(${turn*(1-t*1.6)}deg) scale(${Math.min(1,t*5)*(1-.25*t)})`,opacity:t<.78?1:1-(t-.78)/.22})}
   d.animate(q,{duration:900+Math.random()*500,delay:i*28,easing:'linear',fill:'both'}).onfinish=()=>d.remove()}};
 
