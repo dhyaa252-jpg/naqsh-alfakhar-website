@@ -70,8 +70,8 @@ def dough(loc,rot=0,n=13,sc=1):
     return e
 def unigold_sheet():
     table(0,c1='#d9b48c',c2='#f0d6b4'); PK('unigold-sheet',2.45,.12,1.1,0,depth=.5,base=.95)
-    fg(dough,(-1.55,-1.45,0),.22,9,.72); fg(croissant,(1.15,-1.45,.12),(.42,0,.15),1.05)
-    for i,(p,q,s) in enumerate((((-1.55,-1.42,.50),(.40,0,-.2),.66),((1.95,.1,3.15),(1.0,.3,.5),.62),((-1.95,.0,3.0),(1.0,-.3,-.4),.60))): act('fly',croissant,p,q,s,i+3)
+    fg(lambda:(dough((-1.55,-1.45,0),.22,9,.72),croissant((-1.55,-1.52,.555),(.12,0,-.15),.62,3))); fg(croissant,(1.15,-1.45,.12),(.42,0,.15),1.05)
+    for i,(p,q,s) in enumerate((((1.95,.1,3.15),(1.0,.3,.5),.62),((-1.95,.0,3.0),(1.0,-.3,-.4),.60))): act('fly',croissant,p,q,s,i+3)
     fg(curl,(-.28,-2.05,.24),(0,0,.5),.62)
 def buttercup():
     from mathutils import noise as N; lower(.6)
@@ -142,7 +142,7 @@ def own():
 # ---------- one product at a time: each pack stands in what it is made of. The square crop keeps z from about -.4 to 4.2 ----------
 def corncobs(P): return [corn(p,(0,t,a),s,h,k+2) for k,(p,t,a,s,h) in enumerate(P)]
 def unigold_pastry():
-    table(0,c1='#d9b48c',c2='#f0d6b4'); PK('unigold-pastry',1.42,.05,.35,0,depth=.9,base=.93); PK('unigold-pastry',1.42,.2,1.25,1.30,depth=.5,base=.9); fg(dough,(-1.55,-1.6,0),.3,7,.66); fg(dough,(1.55,-1.75,0),-.35,5,.62); act('fly',croissant,(1.62,-1.72,.30),(.40,0,.3),.56); act('fly',croissant,(-1.95,.3,3.0),(1.0,-.3,-.4),.56); act('fly',croissant,(2.0,.3,2.95),(1.0,.3,.5),.52)
+    table(0,c1='#d9b48c',c2='#f0d6b4'); PK('unigold-pastry',1.42,.05,.35,0,depth=.9,base=.93); PK('unigold-pastry',1.42,.2,1.25,1.30,depth=.5,base=.9); fg(dough,(-1.55,-1.6,0),.3,7,.66); fg(lambda:(dough((1.55,-1.75,0),-.35,5,.62),croissant((1.55,-1.82,.265),(.12,0,.2),.54,3))); act('fly',croissant,(-1.95,.3,3.0),(1.0,-.3,-.4),.56); act('fly',croissant,(2.0,.3,2.95),(1.0,.3,.5),.52)
 def shortening():
     table(0,c1='#d9b48c',c2='#f0d6b4'); PK('shortening',3.1,-.25,.7,0,depth=1.3,base=.92)
     def cook(): pan((1.15,-1.5,0),1.02,.4,.35); bubbles((1.15,-1.5,0),.84,70,4,z=.26); fries([(1.15+.5*cos(a),-1.5+.45*sin(a),.36) for a in range(7)],5,.55)
