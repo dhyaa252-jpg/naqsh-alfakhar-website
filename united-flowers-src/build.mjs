@@ -1,9 +1,15 @@
 // Builds the static site into ../united-flowers.  Usage: node build.mjs
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { brands, company as co, dishes } from './data.mjs';
 import { ar as AR, patterns } from './ar.mjs';
 const OUT = new URL('../united-flowers/', import.meta.url);
 const SITE = 'https://unitedflowers.biz/';
+// every file's address carries a short fingerprint of its contents, so a changed picture, script or PDF is fetched again even where browsers keep the old one for weeks
+const hash = b => createHash('md5').update(b).digest('hex').slice(0, 8), seen = new Map;
+const stamp = f => { if (!seen.has(f)) { const u = new URL(f, OUT); seen.set(f, existsSync(u) ? '?v=' + hash(readFileSync(u)) : ''); } return seen.get(f); };
+const LIVE = new URL('assets/live/', OUT), liveV = hash(readdirSync(LIVE).sort().map(f => f + hash(readFileSync(new URL(f, LIVE)))).join());
+const fresh = html => html.replace(/assets\/[\w./-]+\.(?:webp|jpg|png|mp4|pdf|css|js|svg)(?=["' )])/g, f => f + stamp(f));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const tel = s => 'tel:' + s.replace(/[^+\d]/g, '');
 const listed = brands.filter(b => !b.hidden), fats = listed.filter(b => b.range === 'fat'), oils = listed.filter(b => b.range === 'oil');
@@ -37,7 +43,7 @@ function write(lang, slug, title, desc, body) {
   const href = s => s ? `${h}${s}/` : (h || './'), url = l => SITE + (l === 'ar' ? 'ar/' : '') + p;
   const link = ([s, t]) => `<li><a href="${href(s)}"${s === slug ? ' aria-current="page"' : ''}>${t}</a></li>`;
   let html = `<!doctype html>
-<html lang="${lang}" dir="${isAr ? 'rtl' : 'ltr'}" class="calm" data-base="${b}">
+<html lang="${lang}" dir="${isAr ? 'rtl' : 'ltr'}" class="calm" data-base="${b}" data-lv="${liveV}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -76,8 +82,8 @@ ${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/send.php', b + 'send
   if (isAr) html = toArabic(html).replace('!5m2!1sen!2sin', '!5m2!1sar!2ssa'); // the map in Arabic too
   html = html.replace('@@SWITCH@@', isAr ? `<a class="lang" href="${b}${p}" lang="en" hreflang="en">English</a>` : `<a class="lang" href="${b}ar/${p}" lang="ar" hreflang="ar">العربية</a>`)
     .replace('@@NAME@@', isAr ? `<p lang="en">${co.legal}</p>` : `<p lang="ar">${co.ar}</p>`).replace('@@HERO@@', HERO[lang]);
-  if (lost) return writeFileSync(new URL('404.html', OUT), html.replace(/<link rel="(canonical|alternate)"[^>]*>\n?/g, '').replace('</title>', '</title>\n<meta name="robots" content="noindex">'));
-  const dir = new URL((isAr ? 'ar/' : '') + (p || './'), OUT); mkdirSync(dir, { recursive: true }); writeFileSync(new URL('index.html', dir), html);
+  if (lost) return writeFileSync(new URL('404.html', OUT), fresh(html).replace(/<link rel="(canonical|alternate)"[^>]*>\n?/g, '').replace('</title>', '</title>\n<meta name="robots" content="noindex">'));
+  const dir = new URL((isAr ? 'ar/' : '') + (p || './'), OUT); mkdirSync(dir, { recursive: true }); writeFileSync(new URL('index.html', dir), fresh(html));
 }
 
 const table = rows => {

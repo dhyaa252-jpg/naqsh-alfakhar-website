@@ -5,9 +5,9 @@
 {
 const D=document,root=D.documentElement;
 if(!root.classList.contains('calm')){
-const base=(root.dataset.base||'')+'assets/live/',clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),el=(c,p)=>{const e=D.createElement('div');e.className=c;p?.append(e);return e};
-let map;const scenes=()=>map??=fetch(base+'live.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>{map=null;return{}});
-const files={},pic=f=>files[f]??=new Promise(ok=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(1),()=>ok(1));i.onerror=()=>{delete files[f];ok(0)};i.src=base+f});
+const base=(root.dataset.base||'')+'assets/live/',V=root.dataset.lv?'?v='+root.dataset.lv:'',clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),el=(c,p)=>{const e=D.createElement('div');e.className=c;p?.append(e);return e};
+let map;const scenes=()=>map??=fetch(base+'live.json'+V).then(r=>r.ok?r.json():Promise.reject()).catch(()=>{map=null;return{}});
+const files={},pic=f=>files[f]??=new Promise(ok=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(1),()=>ok(1));i.onerror=()=>{delete files[f];ok(0)};i.src=base+f+V});
 /* a spring: x follows to, with weight */
 const spr=(k=120,c=13)=>({x:0,v:0,to:0,k,c}),step=(s,dt)=>{s.v+=((s.to-s.x)*s.k-s.v*s.c)*dt;s.x+=s.v*dt;return Math.abs(s.v)+Math.abs(s.to-s.x)};
 const on=new Set;let raf=0,last=0;
@@ -18,7 +18,7 @@ let wind=0,sy0=scrollY;addEventListener('scroll',()=>{wind=clamp(wind+(scrollY-s
 const paused=()=>root.classList.contains('paused');
 /* a burst: oil drops, or the things the scene is made of, thrown up from a point; they fall, bounce once or twice and fade */
 const burst=(box,n,x,y,w,kinds,floor=1e5)=>{kinds=kinds?.length?kinds:['oil'];if(box.querySelectorAll('.oil').length>70)return;for(let i=0;i<n;i++){const k=kinds[Math.random()*kinds.length|0],oil=k==='oil',R=Math.random,s=w*(oil?.055+R()*.09:.13+R()*.12),d=el('oil',box);
-  d.style.cssText=`position:absolute;margin:0;padding:0;grid-area:auto;left:${x}px;top:${y}px;width:${s}px;height:${oil?s*1.42:s}px`+(oil?'':`;background-image:url(${base}b-${k}.webp)`);
+  d.style.cssText=`position:absolute;margin:0;padding:0;grid-area:auto;left:${x}px;top:${y}px;width:${s}px;height:${oil?s*1.42:s}px`+(oil?'':`;background-image:url(${base}b-${k}.webp${V})`);
   let X=0,Y=0,vx=(R()-.5)*w*3.1,vy=-(1.5+R()*1.7)*w,a=oil?0:R()*360;const g=w*5.6,sp=oil?vx/w*26:(R()-.5)*900,T=1.25+R()*.55,h=T/26,q=[];
   for(let k=0;k<=26;k++){q.push({transform:`translate(-50%,-50%) translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) rotate(${a.toFixed(0)}deg) scale(${Math.min(1,.2+k/4)})`,opacity:k<21?1:(26-k)/5});X+=vx*h;Y+=vy*h;vy+=g*h;a+=sp*h;if(y+Y+s*.4>floor&&vy>0){Y=floor-y-s*.4;vy*=-.42;vx*=.7}}
   d.animate(q,{duration:T*1000,delay:i*22,easing:'linear',fill:'both'}).onfinish=()=>d.remove()}};
@@ -27,9 +27,9 @@ const burst=(box,n,x,y,w,kinds,floor=1e5)=>{kinds=kinds?.length?kinds:['oil'];if
 class Scene{
   constructor(host,im,name){Object.assign(this,{host,im,name,hot:false,px:0,py:0,ph:Math.random()*6})}
   async load(){const j=(await scenes())[this.name];if(!j)return;const bg=this.host.dataset?.bg||j.bg,need=[bg,...(j.sh?[j.sh]:[]),...j.l.map(l=>l.f)];const ok=await Promise.all(need.map(pic));if(ok.includes(0)){this.busy=null;return}this.build(j,bg);return this.ready=true}
-  build(j,bg){this.j=j;this.R=j.r;const w=this.win=el('live-w'),s=this.set=el('live-s',w);this.bg=el('live-b',s);this.bg.style.backgroundImage=`url(${base+bg})`;if(j.sh){this.sh=el('live-b live-sh',s);this.sh.style.backgroundImage=`url(${base+j.sh})`}
-    this.parts=j.l.map((l,i)=>{const e=el('live-p live-'+l.k,s);e.style.cssText=`left:${l.x*100}%;top:${l.y*100}%;width:${l.w*100}%;height:${l.h*100}%;background-image:url(${base+l.f})`+(l.k==='sway'?`;transform-origin:${l.w*1>l.h*j.r*1.25?(l.x<.004?'0% 40%':l.x+l.w>.996?'100% 40%':'50% 100%'):'50% 100%'}`:l.k==='fg'?';transform-origin:50% 100%':l.k==='rest'?';transform-origin:50% 94%':l.cx!==undefined?`;transform-origin:${(l.cx-l.x)/l.w*100}% ${(l.cy-l.y)/l.h*100}%`:'');
-      const o={...l,e,n:i,lift:l.k==='fly'?spr(70+i%4*14,6.5):spr(150,11),rx:spr(90,11),ry:spr(80,10),rz:spr(110,7),spin:spr(30,8),ox:spr(90,8),oy:spr(90,8),a:0};if(l.k==='pack'){o.gl=el('live-g',e);o.gl.style.webkitMaskImage=o.gl.style.maskImage=`url(${base+l.f})`}return o});
+  build(j,bg){this.j=j;this.R=j.r;const w=this.win=el('live-w'),s=this.set=el('live-s',w);this.bg=el('live-b',s);this.bg.style.backgroundImage=`url(${base+bg+V})`;if(j.sh){this.sh=el('live-b live-sh',s);this.sh.style.backgroundImage=`url(${base+j.sh+V})`}
+    this.parts=j.l.map((l,i)=>{const e=el('live-p live-'+l.k,s);e.style.cssText=`left:${l.x*100}%;top:${l.y*100}%;width:${l.w*100}%;height:${l.h*100}%;background-image:url(${base+l.f+V})`+(l.k==='sway'?`;transform-origin:${l.w*1>l.h*j.r*1.25?(l.x<.004?'0% 40%':l.x+l.w>.996?'100% 40%':'50% 100%'):'50% 100%'}`:l.k==='fg'?';transform-origin:50% 100%':l.k==='rest'?';transform-origin:50% 94%':l.cx!==undefined?`;transform-origin:${(l.cx-l.x)/l.w*100}% ${(l.cy-l.y)/l.h*100}%`:'');
+      const o={...l,e,n:i,lift:l.k==='fly'?spr(70+i%4*14,6.5):spr(150,11),rx:spr(90,11),ry:spr(80,10),rz:spr(110,7),spin:spr(30,8),ox:spr(90,8),oy:spr(90,8),a:0};if(l.k==='pack'){o.gl=el('live-g',e);o.gl.style.webkitMaskImage=o.gl.style.maskImage=`url(${base+l.f+V})`}return o});
     this.packs=this.parts.filter(p=>p.k==='pack');this.amb=spr(16,7);this.zoom=spr(60,12);this.sx=spr(60,12);this.sy=spr(60,12);this.im?this.im.after(w):this.host.append(w);this.fit()}
   /* line the layers up with the still picture, however it is cropped */
   fit(){const h=this.host,i=this.im;let x=0,y=0,w=h.clientWidth,H=h.clientHeight;if(i){x=i.offsetLeft;y=i.offsetTop;w=i.offsetWidth;H=i.offsetHeight}const cut=+(i?.dataset.cut||0),R=this.R;let sw=w,sh=w*R,sx=0,sy=-cut*sh;
