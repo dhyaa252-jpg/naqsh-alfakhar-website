@@ -40,7 +40,7 @@ class Scene{
   burst(n,x,y,w,k=this.j.b){burst(this.set,n,x,y,w,k,(this.j.fl||.9)*this.h)}
   async enter(){this.want=true;if(!this.ready&&!(this.busy??=this.load(),await this.busy))return;if(!this.want)return;this.fit();if(this.hot)return;this.hot=true;this.zoom.to=1;
     this.packs.forEach((p,i)=>setTimeout(()=>{if(!this.hot)return;p.lift.v+=6.5;p.rz.v+=(i%2?-1:1)*70;p.lift.to=1},i*90));this.parts.forEach(p=>{if(p.k!=='pack')p.spin.to=1;if(p.k==='fly')setTimeout(()=>{if(this.hot){p.lift.to=1;p.lift.v+=5}},40+p.n%6*45);if(p.k==='rest')setTimeout(()=>{p.lift.v+=7;p.rz.v+=(p.n%2?-1:1)*110},60+p.n%6*55);if(p.k==='drop')p.t=0});
-    const m=this.packs.at(-1);setTimeout(()=>this.hot&&(m?this.burst(18,(m.x+m.w/2)*this.w,(m.y+m.h*.22)*this.h,this.m*.44):this.burst(18,(this.mx??.5)*this.w,(this.my??.5)*this.h,this.m*.42)),70);run(this)}
+    const m=this.packs[this.packs.length-1];setTimeout(()=>this.hot&&(m?this.burst(18,(m.x+m.w/2)*this.w,(m.y+m.h*.22)*this.h,this.m*.44):this.burst(18,(this.mx??.5)*this.w,(this.my??.5)*this.h,this.m*.42)),70);run(this)}
   poke(e){if(!this.hot)return this.enter();this.parts.forEach((p,i)=>{if(p.k==='pack'||p.k==='fly'||p.k==='rest'){p.lift.v+=5.5;p.rz.v+=(i%2?-1:1)*60}});this.move(e);this.burst(16,this.mx*this.w,this.my*this.h,this.m*.42)}
   leave(){this.want=this.hot=false;if(!this.ready)return;this.px=this.py=0;this.zoom.to=0;this.parts.forEach(p=>{p.lift.to=0;p.spin.to=0})}
   move(e){const r=this.win?.getBoundingClientRect();if(!r)return;this.px=clamp((e.clientX-r.left)/r.width*2-1,-1,1);this.py=clamp((e.clientY-r.top)/r.height*2-1,-1,1);this.mx=(e.clientX-r.left-this.set.offsetLeft)/this.w;this.my=(e.clientY-r.top-this.set.offsetTop)/this.h}
@@ -103,9 +103,9 @@ const wire=(host,s,area=host,face=host)=>{
   else area.addEventListener('pointerdown',e=>{if(!finger(e)&&e.button===0){s.move(e);s.poke(e)}});
   const quiet=s.im?.dataset.quiet!==undefined;/* in a long list, only the one pointed at wakes up */
   if(s.live&&!quiet)alive.observe(host),living.set(host,s);
-  if(s.load&&!quiet)new IntersectionObserver((x,o)=>{if(x.at(-1).isIntersecting){o.disconnect();(window.requestIdleCallback||setTimeout)(()=>ready(s))}},{rootMargin:'200px'}).observe(host);
+  if(s.load&&!quiet)new IntersectionObserver((x,o)=>{if(x[x.length-1].isIntersecting){o.disconnect();(window.requestIdleCallback||setTimeout)(()=>ready(s))}},{rootMargin:'200px'}).observe(host);
   /* no mouse to point with: products take turns coming alive as they scroll into view */
-  if(touchy&&!saver&&!quiet){let seen=false;new IntersectionObserver(x=>{const r=x.at(-1).intersectionRatio;if(r>=.55&&!seen&&!paused()){seen=true;const n=performance.now(),d=Math.max(180,turn-n);turn=n+d+380;setTimeout(()=>seen&&!s.held&&!s.hot&&play(s,3600),d)}else if(r<.15&&seen){seen=false;if(s.auto){stop(s);s.leave()}}},{threshold:[0,.15,.55,.7]}).observe(area)}
+  if(touchy&&!saver&&!quiet){let seen=false;new IntersectionObserver(x=>{const r=x[x.length-1].intersectionRatio;if(r>=.55&&!seen&&!paused()){seen=true;const n=performance.now(),d=Math.max(180,turn-n);turn=n+d+380;setTimeout(()=>seen&&!s.held&&!s.hot&&play(s,3600),d)}else if(r<.15&&seen){seen=false;if(s.auto){stop(s);s.leave()}}},{threshold:[0,.15,.55,.7]}).observe(area)}
   area.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){s.enter();hot(true)}});area.addEventListener('focusout',()=>{s.leave();hot(false)})};
 D.querySelectorAll('img[data-live]').forEach(i=>{const h=i.closest('a,.pic')||i.parentNode;h.classList.add('is-live');wire(h,new Scene(h,i,i.dataset.wide&&innerWidth>820?i.dataset.wide:i.dataset.live))});
 D.querySelectorAll('img[data-hop]').forEach(i=>{const h=i.closest('.slide,.phero>.wrap,.more a')||i.parentNode;wire(h,new Hop(h,i),i.dataset.hop==='big'?i:h)});
@@ -134,5 +134,5 @@ D.querySelectorAll('.lineup').forEach(row=>{const it=[...row.children].map((e,n)
   row.addEventListener('pointermove',e=>{mx=e.clientX;mark=null;run(r)});row.addEventListener('pointerdown',e=>{meet();mx=e.clientX;run(r)});for(const n of['pointerleave','pointercancel'])row.addEventListener(n,()=>{mx=null});row.addEventListener('pointerup',e=>{if(finger(e))setTimeout(()=>mx=null,500)});
   /* a phone scrolls the row: whatever passes the middle rises */
   row.addEventListener('scroll',()=>{mx=innerWidth/2;mark=null;clearTimeout(slid);slid=setTimeout(()=>mx=null,450);run(r)},{passive:true});
-  new IntersectionObserver(x=>{if(x.at(-1).isIntersecting&&!paused()&&mx===null){meet();mark=0;run(r)}},{threshold:.5}).observe(row)});
+  new IntersectionObserver(x=>{if(x[x.length-1].isIntersecting&&!paused()&&mx===null){meet();mark=0;run(r)}},{threshold:.5}).observe(row)});
 }}
