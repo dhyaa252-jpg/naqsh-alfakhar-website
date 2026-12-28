@@ -5,8 +5,8 @@
 const D=document,root=D.documentElement;
 if(!root.classList.contains('calm')){
 const base=(root.dataset.base||'')+'assets/live/',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),el=(c,p)=>{const e=D.createElement('div');e.className=c;p?.append(e);return e};
-let map;const scenes=()=>map??=fetch(base+'live.json').then(r=>r.json());
-const files={},pic=f=>files[f]??=new Promise(ok=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(1),()=>ok(1));i.onerror=()=>ok(0);i.src=base+f});
+let map;const scenes=()=>map??=fetch(base+'live.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>{map=null;return{}});
+const files={},pic=f=>files[f]??=new Promise(ok=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(1),()=>ok(1));i.onerror=()=>{delete files[f];ok(0)};i.src=base+f});
 /* a spring: x follows to, with weight */
 const spr=(k=120,c=13)=>({x:0,v:0,to:0,k,c}),step=(s,dt)=>{s.v+=((s.to-s.x)*s.k-s.v*s.c)*dt;s.x+=s.v*dt;return Math.abs(s.v)+Math.abs(s.to-s.x)};
 const on=new Set;let raf=0,last=0;
@@ -19,7 +19,7 @@ const drops=(box,n,x,y,w,up=1)=>{for(let i=0;i<n;i++){const d=el('oil',box),a=(-
 /* ---------- a scene in layers ---------- */
 class Scene{
   constructor(host,im,name){Object.assign(this,{host,im,name,hot:false,px:0,py:0})}
-  async load(){const j=(await scenes())[this.name];if(!j)return;const bg=this.host.dataset?.bg||j.bg,need=[bg,...(j.sh?[j.sh]:[]),...j.l.map(l=>l.f)];const ok=await Promise.all(need.map(pic));if(ok.includes(0))return;this.build(j,bg);return this.ready=true}
+  async load(){const j=(await scenes())[this.name];if(!j)return;const bg=this.host.dataset?.bg||j.bg,need=[bg,...(j.sh?[j.sh]:[]),...j.l.map(l=>l.f)];const ok=await Promise.all(need.map(pic));if(ok.includes(0)){this.busy=null;return}this.build(j,bg);return this.ready=true}
   build(j,bg){this.R=j.r;const w=this.win=el('live-w'),s=this.set=el('live-s',w);this.bg=el('live-b',s);this.bg.style.backgroundImage=`url(${base+bg})`;if(j.sh){this.sh=el('live-b live-sh',s);this.sh.style.backgroundImage=`url(${base+j.sh})`}
     this.parts=j.l.map((l,i)=>{const e=el('live-'+l.k,s);e.style.cssText=`left:${l.x*100}%;top:${l.y*100}%;width:${l.w*100}%;height:${l.h*100}%;background-image:url(${base+l.f})`+(l.cx!==undefined?`;transform-origin:${(l.cx-l.x)/l.w*100}% ${(l.cy-l.y)/l.h*100}%`:'');
       const o={...l,e,n:i,lift:spr(150,11),rx:spr(90,11),ry:spr(80,10),rz:spr(110,7),spin:spr(30,8),a:0};if(l.k==='pack'){o.gl=el('live-g',e);o.gl.style.webkitMaskImage=o.gl.style.maskImage=`url(${base+l.f})`}return o});
