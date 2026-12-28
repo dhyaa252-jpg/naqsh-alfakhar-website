@@ -129,8 +129,9 @@ D.querySelectorAll('.lineup').forEach(row=>{const it=[...row.children].map((e,n)
   const r={hot:false,frame(dt,t){let E=0;const b=row.getBoundingClientRect(),W=Math.min(b.width,innerWidth)*.13+36;if(mark!==null){mark+=dt*1.15;if(mark>1.25)mark=null}const x=mx??(mark!==null?b.left+(mark-.1)*b.width:null);
     for(const p of it){const q=p.c-row.scrollLeft+b.left,d=x===null?9:(q-x)/W,g=Math.exp(-d*d);p.l.to=x===null?0:g;p.r.to=x===null?0:d*g*-13;E+=step(p.l,dt)+step(p.r,dt)/20;p.im.style.transform=`translateY(${-p.l.x*17}%) rotate(${p.r.x}deg) scale(${1+.16*p.l.x})`;p.e.style.zIndex=p.l.x>.5?9:''}
     return E>.02||mx!==null||mark!==null}};
-  const meet=()=>it.forEach(p=>p.c=p.e.offsetLeft+p.e.offsetWidth/2);meet();addEventListener('resize',meet);addEventListener('load',meet);
+  const meet=()=>{it.forEach(p=>p.c=p.e.offsetLeft+p.e.offsetWidth/2);row.style.touchAction=row.scrollWidth>row.clientWidth+2?'pan-x pan-y':'pan-y'};let slid;meet();addEventListener('resize',meet);addEventListener('load',meet);
   row.addEventListener('pointermove',e=>{mx=e.clientX;mark=null;run(r)});row.addEventListener('pointerdown',e=>{meet();mx=e.clientX;run(r)});for(const n of['pointerleave','pointercancel'])row.addEventListener(n,()=>{mx=null});row.addEventListener('pointerup',e=>{if(finger(e))setTimeout(()=>mx=null,500)});
-  row.addEventListener('scroll',()=>run(r),{passive:true});
+  /* a phone scrolls the row: whatever passes the middle rises */
+  row.addEventListener('scroll',()=>{mx=innerWidth/2;mark=null;clearTimeout(slid);slid=setTimeout(()=>mx=null,450);run(r)},{passive:true});
   new IntersectionObserver(x=>{if(x.at(-1).isIntersecting&&!paused()&&mx===null){meet();mark=0;run(r)}},{threshold:.5}).observe(row)});
 }}
