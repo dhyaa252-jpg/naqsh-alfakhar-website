@@ -17,8 +17,10 @@ const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.ta
 $$('[data-r]').forEach(e=>seen.observe(e));
 
 /* looping clips load and play only while on screen */
-const loops=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:i})=>{if(i&&!calm){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{rootMargin:'150px'});
-$$('video[data-src]').forEach(v=>{if(calm){v.src=v.dataset.src;v.controls=true}loops.observe(v)});
+/* phones and data-saver get the lighter copy of a looping video */
+const clip=v=>(Math.min(screen.width,screen.height)<=600||navigator.connection?.saveData)&&v.dataset.small||v.dataset.src;
+const loops=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:i})=>{if(i&&!calm){if(!v.src)v.src=clip(v);v.play().catch(()=>{})}else v.pause()}),{rootMargin:'150px'});
+$$('video[data-src]').forEach(v=>{if(calm){v.src=clip(v);v.controls=true}loops.observe(v)});
 
 /* films with sound */
 $$('.film video').forEach(v=>v.controls=false);

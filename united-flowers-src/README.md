@@ -9,7 +9,7 @@ The finished site is the `united-flowers/` folder: plain HTML, CSS and JavaScrip
 - `scenes/`: the small 3D worlds behind the pictures, one per brand (`worlds.py`), the food and props in them (`props.py`), plants, light and camera (`lib.py`), and the real pack photos (`packs/`). Needs Python with Blender's module (`pip install bpy`), Pillow and NumPy. For a quick look at one: `python worlds.py .28 20 4 out/ hanan-oil`
 - To change a picture: edit its world in `scenes/worlds.py`; render it with `python scenes/layers.py 1040 18 4 layers/ hanan-oil`; then `bash scenes/flip.sh layers/` updates the catalogue, the PDF, the flip book, the website pictures and the moving parts together. Worlds you did not render keep their pictures. The movement itself is in `united-flowers/assets/live.js`
 - `build.mjs`: page templates. Run `node build.mjs` after any change to rebuild `united-flowers/`
-- `united-flowers/assets/`: styles, script, images, videos and the catalogue PDF
+- `united-flowers/assets/`: styles, script, images, videos and the catalogue PDF. A video with a lighter `-m.mp4` copy beside it sends that one to phones
 
 Page addresses match the previous WordPress site, so existing links keep working.
 

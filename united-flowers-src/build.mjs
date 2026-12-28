@@ -1,5 +1,5 @@
 // Builds the static site into ../united-flowers.  Usage: node build.mjs
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { brands, company as co } from './data.mjs';
 import { ar as AR, patterns } from './ar.mjs';
 const OUT = new URL('../united-flowers/', import.meta.url);
@@ -95,7 +95,7 @@ const sizeOf = n => {
 const img = (n, alt, extra = 'loading="lazy"') => { const [w, h] = sizeOf(n); return `<img src="~/assets/img/${n}.webp" width="${w}" height="${h}" alt="${esc(alt)}" ${extra}>`; };
 // pictures that come alive under the mouse (assets/live.js): data-live names the layered scene, data-cut how much of its top the square crop leaves out
 const live = (n, alt, extra = 'loading="lazy"') => img(n, alt, `${extra} data-live="${n.replace(/^[nt]-/, '')}"${n.startsWith('n-') ? ` data-cut="${n.startsWith('n-i-') ? .23 : .185}"` : ''}`);
-const loop = (n, alt) => `<video muted loop playsinline preload="none" poster="~/assets/video/${n}.webp" data-src="~/assets/video/${n}.mp4" aria-label="${esc(alt)}"></video>`;
+const loop = (n, alt) => `<video muted loop playsinline preload="none" poster="~/assets/video/${n}.webp" data-src="~/assets/video/${n}.mp4"${existsSync(new URL(`../united-flowers/assets/video/${n}-m.mp4`, import.meta.url)) ? ` data-small="~/assets/video/${n}-m.mp4"` : ''} aria-label="${esc(alt)}"></video>`;
 const film = (n, label, p = '') => `<div class="film"${p}><video controls playsinline preload="none" poster="~/assets/video/${n}.webp" src="~/assets/video/${n}.mp4" aria-label="${esc(label)}"></video><button aria-label="Play: ${esc(label)}"></button></div>`;
 const L = s => brands.find(b => b.slug === s);
 const a = (s, t) => `<a class="go" href="~/${s}/">${t}</a>`;
