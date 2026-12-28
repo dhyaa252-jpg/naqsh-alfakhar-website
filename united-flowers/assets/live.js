@@ -1,10 +1,10 @@
-/* Products that come alive under the mouse. Each picture marked data-live is swapped, on first touch, for the same
+/* Products that come alive under the mouse or a finger. Each picture marked data-live is swapped, on first touch, for the same
    scene in layers (backdrop, shadow, packs, flowers, falling drop) and moved with springs. Pictures marked data-hop
-   are single cut-outs that hop and tilt. Nothing extra is downloaded until someone points at a product. */
+   are single cut-outs that hop and tilt. Layers are fetched only as a product comes near the screen. */
 {
 const D=document,root=D.documentElement;
 if(!root.classList.contains('calm')){
-const base=(root.dataset.base||'')+'assets/live/',mouse=matchMedia('(hover:hover) and (pointer:fine)').matches,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),el=(c,p)=>{const e=D.createElement('div');e.className=c;p?.append(e);return e};
+const base=(root.dataset.base||'')+'assets/live/',clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),el=(c,p)=>{const e=D.createElement('div');e.className=c;p?.append(e);return e};
 let map;const scenes=()=>map??=fetch(base+'live.json').then(r=>r.ok?r.json():Promise.reject()).catch(()=>{map=null;return{}});
 const files={},pic=f=>files[f]??=new Promise(ok=>{const i=new Image;i.onload=()=>i.decode().then(()=>ok(1),()=>ok(1));i.onerror=()=>{delete files[f];ok(0)};i.src=base+f});
 /* a spring: x follows to, with weight */
@@ -31,9 +31,10 @@ class Scene{
   async enter(){this.want=true;if(!this.ready&&!(this.busy??=this.load(),await this.busy))return;if(!this.want)return;this.fit();if(this.hot)return;this.hot=true;this.zoom.to=1;
     this.packs.forEach((p,i)=>setTimeout(()=>{if(!this.hot)return;p.lift.v+=6.5;p.rz.v+=(i%2?-1:1)*70;p.lift.to=1},i*90));this.parts.forEach(p=>{if(p.k==='sun')p.spin.to=1;if(p.k==='drop')p.t=0});
     const m=this.packs.at(-1);if(m)setTimeout(()=>this.hot&&drops(this.set,16,(m.x+m.w/2)*this.w,(m.y+m.h*.22)*this.h,this.w*.44),70);run(this)}
+  poke(e){if(!this.hot)return this.enter();this.packs.forEach((p,i)=>{p.lift.v+=5.5;p.rz.v+=(i%2?-1:1)*60});const r=this.win.getBoundingClientRect();drops(this.set,14,e.clientX-r.left-this.set.offsetLeft,e.clientY-r.top-this.set.offsetTop,this.w*.4)}
   leave(){this.want=this.hot=false;if(!this.ready)return;this.px=this.py=0;this.zoom.to=0;this.parts.forEach(p=>{p.lift.to=0;p.spin.to=0})}
   move(e){const r=this.win?.getBoundingClientRect();if(!r)return;this.px=clamp((e.clientX-r.left)/r.width*2-1,-1,1);this.py=clamp((e.clientY-r.top)/r.height*2-1,-1,1)}
-  frame(dt,t){let E=0;this.sx.to=-this.px;this.sy.to=-this.py;E+=step(this.zoom,dt)+step(this.sx,dt)+step(this.sy,dt);const z=1+.022*this.zoom.x;this.bg.style.transform=`translate3d(${this.sx.x*.7}%,${this.sy.x*.4}%,0) scale(${z})`;let up=0;
+  frame(dt,t){let E=0;if(this.auto&&this.hot){this.px=Math.sin(t/760)*.62;this.py=Math.cos(t/980)*.3}this.sx.to=-this.px;this.sy.to=-this.py;E+=step(this.zoom,dt)+step(this.sx,dt)+step(this.sy,dt);const z=1+.022*this.zoom.x;this.bg.style.transform=`translate3d(${this.sx.x*.7}%,${this.sy.x*.4}%,0) scale(${z})`;let up=0;
     for(const p of this.parts){
       if(p.k==='pack'){p.ry.to=this.hot?this.px*17:0;p.rx.to=this.hot?-this.py*7:0;E+=step(p.lift,dt)+step(p.ry,dt)/20+step(p.rx,dt)/20+step(p.rz,dt)/20;const bob=this.hot?Math.sin(t/620+p.n*1.3)*.09*p.lift.x:0,l=p.lift.x+bob,near=.6+p.n*.35;up=Math.max(up,l);
         p.e.style.transform=`translate3d(${this.px*near*.9}%,${-l*5.2}%,0) rotateX(${p.rx.x}deg) rotateY(${p.ry.x}deg) rotateZ(${p.rz.x}deg) scale(${1+.028*l})`;p.gl.style.opacity=clamp(p.lift.x,0,1);p.gl.style.backgroundPosition=`${50-p.ry.x*4.2-Math.sin(t/900)*10}% 0`}
@@ -50,18 +51,45 @@ class Scene{
 class Hop{
   constructor(host,im){Object.assign(this,{host,im,hot:false,px:0,py:0,lift:spr(150,10),rx:spr(90,11),ry:spr(80,10),rz:spr(110,7)})}
   enter(){if(this.hot)return;this.hot=true;this.lift.to=1;this.lift.v+=7;this.rz.v+=95;if(this.im.dataset.hop==='big'){const a=this.host.getBoundingClientRect(),b=this.im.getBoundingClientRect();drops(this.host,13,b.left-a.left+b.width/2,b.top-a.top+b.height*.32,Math.min(b.width*1.3,b.height*.55))}run(this)}
+  poke(){if(!this.hot)return this.enter();this.hot=false;this.enter()}
   leave(){this.hot=false;this.px=this.py=0;this.lift.to=0}
   move(e){const r=this.im.getBoundingClientRect();this.px=clamp((e.clientX-r.left)/r.width*2-1,-1.3,1.3);this.py=clamp((e.clientY-r.top)/r.height*2-1,-1.3,1.3)}
-  frame(dt,t){this.ry.to=this.px*16;this.rx.to=-this.py*8;const E=step(this.lift,dt)+(step(this.rx,dt)+step(this.ry,dt)+step(this.rz,dt))/20,l=this.lift.x+(this.hot?Math.sin(t/620)*.08:0),x=this.rx.x,y=this.ry.x,z=this.rz.x,a=Math.hypot(x,y,z);
+  frame(dt,t){if(this.auto&&this.hot){this.px=Math.sin(t/760)*.62;this.py=Math.cos(t/980)*.3}this.ry.to=this.px*16;this.rx.to=-this.py*8;const E=step(this.lift,dt)+(step(this.rx,dt)+step(this.ry,dt)+step(this.rz,dt))/20,l=this.lift.x+(this.hot?Math.sin(t/620)*.08:0),x=this.rx.x,y=this.ry.x,z=this.rz.x,a=Math.hypot(x,y,z);
     const s=this.im.style;s.translate=`0 ${-l*4.5}%`;s.scale=1+.045*l;s.rotate=a>.01?`${x/a} ${y/a} ${z/a} ${a}deg`:'none';if(E<.02&&!this.hot){s.translate=s.scale=s.rotate='';return false}return true}
 }
-const wire=(host,s,area=host)=>{
-  if(mouse){area.addEventListener('pointerenter',e=>{s.move(e);s.enter()});area.addEventListener('pointermove',e=>s.move(e));area.addEventListener('pointerleave',()=>s.leave());
-    /* fetch the layers a moment before they are needed */
-    if(s.load)new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){o.disconnect();(window.requestIdleCallback||setTimeout)(()=>scenes().then(m=>m[s.name]?.l.forEach(l=>pic(l.f))))}},{rootMargin:'0px'}).observe(host)}
-  else if(!navigator.connection?.saveData)new IntersectionObserver((x,o)=>{if(x[0].isIntersecting){o.disconnect();setTimeout(()=>{s.enter();setTimeout(()=>s.leave(),2300)},250)}},{threshold:.8}).observe(host);
-  area.addEventListener('focusin',e=>e.target.matches(':focus-visible')&&s.enter());area.addEventListener('focusout',()=>s.leave())};
+/* every event says whether it came from a mouse, pen, trackpad or finger, so an iPad with a trackpad gets both behaviours */
+const touchy=matchMedia('(hover:none),(pointer:coarse)').matches,saver=navigator.connection?.saveData;let last_='mouse';addEventListener('pointerdown',e=>last_=e.pointerType,true);
+const finger=e=>e.pointerType==='touch',stop=s=>{clearTimeout(s.tm);s.auto=false},play=(s,ms)=>{stop(s);s.auto=true;s.enter();s.tm=setTimeout(()=>{s.auto=false;s.leave()},ms)};
+const ready=s=>s.load&&scenes().then(m=>{const j=m[s.name];if(j)[s.host.dataset?.bg||j.bg,j.sh,...j.l.map(l=>l.f)].forEach(f=>f&&pic(f))});
+let turn=0;
+const wire=(host,s,area=host,face=host)=>{
+  const hot=v=>face.classList.toggle('hot',v);
+  area.addEventListener('pointerenter',e=>{if(finger(e))return;stop(s);s.move(e);s.enter();hot(true)});
+  area.addEventListener('pointermove',e=>{if(!finger(e)||s.held)s.move(e)});
+  area.addEventListener('pointerleave',e=>{if(!finger(e)){s.leave();hot(false)}});
+  /* a finger: hop where it lands, tilt while it slides, settle a moment after it lifts. A scroll that starts here is left alone */
+  let wait,at;const go=()=>{clearTimeout(wait);if(!at)return;s.held=true;stop(s);s.move(at);s.poke(at);hot(true);at=null};
+  area.addEventListener('pointerdown',e=>{if(finger(e)){at=e;wait=setTimeout(go,110)}});
+  const up=e=>{if(!finger(e))return;if(e.type==='pointerup')go();else{clearTimeout(wait);at=null}if(s.held){s.held=false;play(s,2400);setTimeout(()=>s.held||hot(false),2400)}};
+  area.addEventListener('pointerup',up);area.addEventListener('pointercancel',up);
+  /* a tapped link opens once the hop has been seen */
+  const a=host.closest('a[href]');if(a)a.addEventListener('click',e=>{if(last_==='touch'&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey){e.preventDefault();setTimeout(()=>location.href=a.href,430)}});
+  if(s.load)new IntersectionObserver((x,o)=>{if(x.at(-1).isIntersecting){o.disconnect();(window.requestIdleCallback||setTimeout)(()=>ready(s))}},{rootMargin:'200px'}).observe(host);
+  /* no mouse to point with: products take turns coming alive as they scroll into view */
+  if(touchy&&!saver){let seen=false;new IntersectionObserver(x=>{const r=x.at(-1).intersectionRatio;if(r>=.55&&!seen){seen=true;const n=performance.now(),d=Math.max(180,turn-n);turn=n+d+380;setTimeout(()=>seen&&!s.held&&!s.hot&&play(s,3600),d)}else if(r<.15&&seen){seen=false;if(s.auto){stop(s);s.leave()}}},{threshold:[0,.15,.55,.7]}).observe(area)}
+  area.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){s.enter();hot(true)}});area.addEventListener('focusout',()=>{s.leave();hot(false)})};
 D.querySelectorAll('img[data-live]').forEach(i=>{const h=i.closest('a,.pic')||i.parentNode;h.classList.add('is-live');wire(h,new Scene(h,i,i.dataset.wide&&innerWidth>820?i.dataset.wide:i.dataset.live))});
-D.querySelectorAll('.lv').forEach(h=>{const s=new Scene(h,null,h.dataset.live),leaf=h.parentNode;if(mouse){leaf.addEventListener('pointerenter',e=>{if(leaf.classList.contains('t')&&leaf.classList.contains('s')){s.enter().then?.(()=>s.move(e))}});leaf.addEventListener('pointermove',e=>{s.move(e);if(!s.hot&&leaf.classList.contains('t')&&leaf.classList.contains('s'))s.enter()});leaf.addEventListener('pointerleave',()=>s.leave());leaf.addEventListener('click',()=>s.leave())}});
 D.querySelectorAll('img[data-hop]').forEach(i=>{const h=i.closest('.slide,.phero>.wrap,.more a')||i.parentNode;wire(h,new Hop(h,i),i.dataset.hop==='big'?i:h)});
+/* catalogue pages: in the book the product sits on the open left page; in the phone's row of pages it is always facing */
+const books=new Map;
+D.querySelectorAll('.lv').forEach(h=>{const s=new Scene(h,null,h.dataset.live),leaf=h.closest('.leaf');if(!leaf)return wire(h,s);books.set(leaf,s);
+  const open=()=>leaf.classList.contains('t')&&leaf.classList.contains('s');
+  leaf.addEventListener('pointerenter',e=>{if(!finger(e)&&open()){stop(s);s.move(e);s.enter()}});
+  leaf.addEventListener('pointermove',e=>{if(finger(e)&&!s.held)return;s.move(e);if(!s.hot&&open()||s.auto){stop(s);s.enter()}});
+  leaf.addEventListener('pointerleave',e=>{if(!finger(e))s.leave()});
+  leaf.addEventListener('pointerdown',e=>{if(finger(e)&&open()){s.held=true;stop(s);s.move(e);s.poke(e)}});
+  for(const n of['pointerup','pointercancel'])leaf.addEventListener(n,e=>{if(finger(e)&&s.held){s.held=false;play(s,2400)}});
+  leaf.addEventListener('click',e=>{if(last_==='touch'&&open())e.stopPropagation();else{stop(s);s.leave()}},true)});
+const book=D.querySelector('.book');
+book?.addEventListener('opened',()=>{for(const[l,s]of books){const c=l.classList;if(c.contains('s')&&c.contains('t')){if(!s.hot)play(s,3200)}else{if(c.contains('s'))ready(s);if(s.hot){stop(s);s.leave()}}}});
 }}

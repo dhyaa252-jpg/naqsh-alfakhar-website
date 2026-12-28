@@ -10,7 +10,7 @@ export const ar = {
   'We are all about bringing healthy fat and oil products from United Flowers to our customers.': 'كل ما يهمنا في الزهور المتحدة هو أن نقدّم لعملائنا منتجات صحية من الدهون والزيوت.',
   'Jeddah Industrial City, Phase III': 'المدينة الصناعية بجدة، المرحلة الثالثة', '5119, Al-Mahjar, Unit No. 1': '5119، المحجر، وحدة رقم 1', 'Jeddah 22423 – 7990, KSA': 'جدة <bdi dir="ltr">22423 – 7990</bdi>، المملكة العربية السعودية',
   'Visit': 'العنوان', 'Phone': 'الهاتف', 'Fax': 'الفاكس', 'Email': 'البريد الإلكتروني', 'Name': 'الاسم', 'Message': 'الرسالة',
-  'Close': 'إغلاق', 'Point at a product to bring it to life. Click a page to turn it.': 'مرّر المؤشر فوق المنتج ليتحرك، وانقر على الصفحة لتقليبها.', 'Previous': 'السابق', 'Next': 'التالي', 'Previous photo': 'الصورة السابقة', 'Next photo': 'الصورة التالية', 'Photo': 'صورة',
+  'Close': 'إغلاق', 'Tap a product to bring it to life. Swipe to turn the page.': 'المس المنتج ليتحرك، واسحب لتقليب الصفحة.', 'Point at a product to bring it to life. Click a page to turn it.': 'مرّر المؤشر فوق المنتج ليتحرك، وانقر على الصفحة لتقليبها.', 'Previous': 'السابق', 'Next': 'التالي', 'Previous photo': 'الصورة السابقة', 'Next photo': 'الصورة التالية', 'Photo': 'صورة',
 
   /* tables */
   'Item code': 'رمز الصنف', 'Packaging': 'التعبئة', 'Unit': 'الوحدة', 'Per pallet': 'لكل طبلية', 'Shelf life': 'مدة الصلاحية', 'Box': 'كرتون', 'Tin': 'تنك', '18 months': '18 شهرًا', '2 years': 'سنتان',

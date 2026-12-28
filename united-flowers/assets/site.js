@@ -98,7 +98,10 @@ if(box){const all=$$('.gal button'),im=$('img',box);let k=0;const set=i=>{k=(i+a
 /* catalogue flip book */
 const book=$('.book');
 if(book){const L=$$('.leaf',book),out=$('#pg');let at=0;const paint=()=>{L.forEach((l,i)=>{l.classList.toggle('t',i<at);l.classList.toggle('s',i===at||i===at-1);l.style.zIndex=i<at?i:L.length-i;if(Math.abs(i-at)<3)$$('img[data-src]',l).forEach(m=>{m.src=m.dataset.src;m.removeAttribute('data-src')})});book.classList.toggle('first',at===0);book.classList.toggle('last',at===L.length);const a=at*2,b=a+1;out.textContent=(at===0?W.one+1:at===L.length?W.one+a:W.two+a+W.and+b)+W.of+L.length*2;$('#pv').disabled=at===0;$('#nx').disabled=at===L.length};
-  const go=d=>{at=clamp(at+d,0,L.length);const l=L[d>0?at-1:at];paint();if(l){l.style.zIndex=99;setTimeout(paint,900)}};
+  const go=d=>{at=clamp(at+d,0,L.length);const l=L[d>0?at-1:at];paint();if(l){l.style.zIndex=99;setTimeout(()=>{paint();book.dispatchEvent(new Event('opened'))},900)}};
+  /* swipe to turn on phones and tablets */
+  let x0=null,y0,swiped=0;book.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary){x0=e.clientX;y0=e.clientY}});book.addEventListener('pointercancel',()=>x0=null);
+  book.addEventListener('pointerup',e=>{if(x0===null)return;const x=e.clientX-x0,y=e.clientY-y0;x0=null;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(y)*1.4){const d=x<0?1:-1;swiped=e.timeStamp;if(d>0?at<L.length:at>0)go(d)}});book.addEventListener('click',e=>{if(e.timeStamp-swiped<400)e.stopPropagation()},true);
   L.forEach((l,i)=>l.addEventListener('click',()=>go(i<at?-1:1)));$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);D.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&at<L.length)go(1);if(e.key==='ArrowLeft'&&at>0)go(-1)});paint()}
 
 /* forms are sent by send.php; if the host cannot run it, offer the visitor's own email app with the message filled in */

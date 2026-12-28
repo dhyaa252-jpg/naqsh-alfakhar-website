@@ -208,14 +208,15 @@ page('about-story', 'Our story | United Flowers', 'United Flowers was establishe
 /* ---------- catalogue, gallery, careers, contact ---------- */
 // catalogue pages with a scene that can move, by page number
 const MOVES = { 2: 'i-olive', 10: 'unigold-sheet', 12: 'buttercup', 14: 'bakers', 16: 'hanan-ghee', 18: 'linda', 20: 'saba-ghee', 22: 'i-sunflower', 24: 'hanan-oil', 26: 'lamia', 28: 'zlight', 30: 'khlood', 32: 'nakhil', 34: 'uf-sunflower', 36: 'ghoson', 38: 'i-oil' };
+const lv = n => MOVES[n] ? `<div class="lv" data-live="${MOVES[n]}" data-bg="cat-${pg(n)}.webp"></div>` : '';
 const pdfMB = Math.round(readFileSync(new URL('assets/united-flowers-catalogue.pdf', OUT)).length / 1048576);
 const pg = n => String(n).padStart(2, '0');
 page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 40-page United Flowers product catalogue, in English and Arabic.', `
 <section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All 40 pages of our products, in English and Arabic, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (${pdfMB} MB)</a></p></div></section>
-<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 20 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}">${MOVES[i * 2 + 2] ? `<div class="lv" data-live="${MOVES[i * 2 + 2]}" data-bg="cat-${pg(i * 2 + 2)}.webp"></div>` : ''}</div>`).join('')}</div>
-<p class="tip">Point at a product to bring it to life. Click a page to turn it.</p>
+<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 20 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}">${lv(i * 2 + 2)}</div>`).join('')}</div>
+<p class="tip"><span class="m">Point at a product to bring it to life. Click a page to turn it.</span><span class="f">Tap a product to bring it to life. Swipe to turn the page.</span></p>
 <div class="ctl" dir="ltr"><button class="btn" id="pv">Previous</button><output id="pg" style="min-width:7em;text-align:center"></output><button class="btn" id="nx">Next</button></div></div>
-<div class="pages" dir="ltr">${Array.from({ length: 40 }, (_, i) => `<img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">`).join('')}</div></section>`);
+<div class="pages" dir="ltr">${Array.from({ length: 40 }, (_, i) => `<div><img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">${lv(i + 1)}</div>`).join('')}</div></section>`);
 
 const photos = [['image2-1', 'Our stand under the exhibition hall lights'], ['image4', 'Group photo at the stand'], ['image3-1', 'Visitors gathered beside our products'], ['image1-1', 'A meeting at the stand'], ['image6', 'A group around the table at the stand'], ['image5', 'A group at the stand, below the United Flowers sign'], ['image2', 'Talking with visitors at the counter'], ['image3', 'At the reception desk'], ['image1', 'Five people at the front of the stand']];
 page('gallery', 'Gallery | United Flowers', 'Video and photos of United Flowers at the Riyadh exhibition.', `
