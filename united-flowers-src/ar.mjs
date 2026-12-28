@@ -10,7 +10,7 @@ export const ar = {
   'We are all about bringing healthy fat and oil products from United Flowers to our customers.': 'كل ما يهمنا في الزهور المتحدة هو أن نقدّم لعملائنا منتجات صحية من الدهون والزيوت.',
   'Jeddah Industrial City, Phase III': 'المدينة الصناعية بجدة، المرحلة الثالثة', '5119, Al-Mahjar, Unit No. 1': '5119، المحجر، وحدة رقم 1', 'Jeddah 22423 – 7990, KSA': 'جدة <bdi dir="ltr">22423 – 7990</bdi>، المملكة العربية السعودية',
   'Visit': 'العنوان', 'Phone': 'الهاتف', 'Fax': 'الفاكس', 'Email': 'البريد الإلكتروني', 'Name': 'الاسم', 'Message': 'الرسالة',
-  'Close': 'إغلاق', 'Previous': 'السابق', 'Next': 'التالي', 'Previous photo': 'الصورة السابقة', 'Next photo': 'الصورة التالية', 'Photo': 'صورة',
+  'Close': 'إغلاق', 'Point at a product to bring it to life. Click a page to turn it.': 'مرّر المؤشر فوق المنتج ليتحرك، وانقر على الصفحة لتقليبها.', 'Previous': 'السابق', 'Next': 'التالي', 'Previous photo': 'الصورة السابقة', 'Next photo': 'الصورة التالية', 'Photo': 'صورة',
 
   /* tables */
   'Item code': 'رمز الصنف', 'Packaging': 'التعبئة', 'Unit': 'الوحدة', 'Per pallet': 'لكل طبلية', 'Shelf life': 'مدة الصلاحية', 'Box': 'كرتون', 'Tin': 'تنك', '18 months': '18 شهرًا', '2 years': 'سنتان',
@@ -51,6 +51,9 @@ export const ar = {
   'Fat range': 'مجموعة الدهون', 'Margarine, pure butter, butter blends, ghee and shortening, for bakeries, sweet makers and home kitchens.': 'مارجرين وزبدة نقية وزبدة مخلوطة وسمن وشورتننج، للمخابز وصنّاع الحلويات ومطابخ المنازل.',
   'Oil range': 'مجموعة الزيوت', 'Sunflower, corn, canola, soybean, palm olein and olive oils, from 250 ml bottles to 20-litre jerry cans.': 'زيوت دوار الشمس والذرة والكانولا والصويا وأولين النخيل والزيتون، من زجاجات 250 مل إلى جوالين 20 لترًا.',
   'See products': 'شاهد المنتجات', 'A chef tossing vegetables in a hot wok': 'طاهٍ يقلّب الخضار في مقلاة ساخنة', 'Cooking oil pack sizes': 'أحجام عبوات زيت الطبخ',
+
+  /* the short line on each brand's picture */
+  'Layers worth the wait.': 'طبقات تستحق الانتظار.', 'Simply butter.': 'زبدة، وكفى.', 'Where the morning’s bread begins.': 'من هنا يبدأ خبز الصباح.', 'Taste, with tenderness.': 'طعمٌ كلّه حنان.', 'Sweets made with love.': 'حلويات بطعم المحبة.', 'The taste grandmother knew.': 'الطعم الذي عرفته الجدات.', 'For every pot, every day.': 'لكل قدر، كل يوم.', 'Gather them round the table.': 'اجمعهم حول المائدة.', 'Let the food do the talking.': 'دع الطعام يتحدث.', 'Turn up the heat.': 'ارفع الحرارة.', 'Listen to that crunch.': 'اسمع القرمشة.', 'From our factory to your kitchen.': 'من مصنعنا إلى مطبخك.', 'An olive branch for your table.': 'غصن زيتون على مائدتك.',
 
   /* brand pages */
   'Ask for a quote': 'اطلب عرض سعر', 'Application': 'الاستخدام', 'Advantages': 'المزايا', 'Butter blend range': 'نسب الزبدة المخلوطة', 'Play video from YouTube': 'شغّل الفيديو من يوتيوب', 'Melted ghee being poured into a mixing bowl': 'سمن مذاب يُسكب في وعاء الخلط',

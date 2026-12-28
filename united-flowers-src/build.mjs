@@ -69,7 +69,7 @@ ${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/send.php', b + 'send
 <div><h2>Products</h2><ul>${RANGES.map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
 <div><h2>Find us</h2>${co.legal}<br>${co.address.join('<br>')}<br><a href="${tel(co.phone)}">${co.phone}</a><br><a href="mailto:${co.email}">${co.email}</a></div>
 </div><small>© 2024–${new Date().getFullYear()} United Flowers. All rights reserved.</small></div></footer>
-<script src="${b}assets/site.js" defer></script>
+<script src="${b}assets/site.js" defer></script><script src="${b}assets/live.js" defer></script>
 </body>
 </html>
 `;
@@ -93,6 +93,8 @@ const sizeOf = n => {
   return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
 };
 const img = (n, alt, extra = 'loading="lazy"') => { const [w, h] = sizeOf(n); return `<img src="~/assets/img/${n}.webp" width="${w}" height="${h}" alt="${esc(alt)}" ${extra}>`; };
+// pictures that come alive under the mouse (assets/live.js): data-live names the layered scene, data-cut how much of its top the square crop leaves out
+const live = (n, alt, extra = 'loading="lazy"') => img(n, alt, `${extra} data-live="${n.replace(/^[nt]-/, '')}"${n.startsWith('n-') ? ` data-cut="${n.startsWith('n-i-') ? .23 : .185}"` : ''}`);
 const loop = (n, alt) => `<video muted loop playsinline preload="none" poster="~/assets/video/${n}.webp" data-src="~/assets/video/${n}.mp4" aria-label="${esc(alt)}"></video>`;
 const film = (n, label, p = '') => `<div class="film"${p}><video controls playsinline preload="none" poster="~/assets/video/${n}.webp" src="~/assets/video/${n}.mp4" aria-label="${esc(label)}"></video><button aria-label="Play: ${esc(label)}"></button></div>`;
 const L = s => brands.find(b => b.slug === s);
@@ -141,11 +143,11 @@ page('', 'United Flowers | Edible oils and fats, made in Jeddah', 'United Flower
 <div><h2>Ghee, the traditional way</h2><p class="lead">Linda from pure cow’s milk. Saba with an authentic fenugreek, smoky taste.</p><div class="links">${a('linda-pure-butter-ghee', 'Linda')}${a('saba-vegetable-ghee', 'Saba')}</div></div>
 </div></div></section>
 
-<section class="sec plants"><div class="wrap"><h2 data-r>It starts with a plant</h2></div><div class="six">${plants.map(([n, s, t], i) => `<a href="~/${s}/" data-p style="--n:${i}">${img('t-i-' + n, t)}<b>${t}</b></a>`).join('')}</div></section>
+<section class="sec plants"><div class="wrap"><h2 data-r>It starts with a plant</h2></div><div class="six">${plants.map(([n, s, t], i) => `<a href="~/${s}/" data-p style="--n:${i}">${live('t-i-' + n, t)}<b>${t}</b></a>`).join('')}</div></section>
 
 <section class="pin" id="oils"><div class="stage"><div class="track">
 <div class="slide txt" data-c="#ffc914" style="--c:#ffc914"><div><h2>An oil for every kitchen</h2><p class="lead">Sunflower, corn, canola, soybean, palm olein and olive.</p>${a('oil-range-products', 'See the oil range')}</div></div>
-${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:${c}"><span class="ghost" aria-hidden="true">${n.split(' ')[0]}</span><div><h3>${n}</h3><p class="lead">${t}</p>${a(s, 'See ' + n)}</div>${img(im, L(s).name + ' pack')}</div>`).join('\n')}
+${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:${c}"><span class="ghost" aria-hidden="true">${n.split(' ')[0]}</span><div><h3>${n}</h3><p class="lead">${t}</p>${a(s, 'See ' + n)}</div>${img(im, L(s).name + ' pack', 'loading="lazy" data-hop="big"')}</div>`).join('\n')}
 </div><div class="pips" aria-hidden="true"><i></i></div></div></section>
 
 <section class="dark"><div class="pin" id="plant"><div class="stage">${shots.map(([i, h, t], k) => `<div class="shot">${img(i, 'United Flowers factory: ' + h.toLowerCase())}<div>${k ? `<h3>${h}</h3>` : `<h2 style="font-size:clamp(38px,6.4vw,100px)">${h}</h2>`}<p>${t}</p></div></div>`).join('')}</div></div>
@@ -165,7 +167,7 @@ ${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:
 /* ---------- ranges ---------- */
 const rangePage = (slug, title, lead, list, extra = '') => page(slug, `${title} | United Flowers`, lead, `
 <section class="sunny"><div class="wrap head"><h1>${title}</h1><p class="lead">${lead}</p></div></section>
-<section class="wrap sec"><div class="range">${list.map((b, i) => { const w = list.length % 3 === 1 && i === list.length - 1; return `<a href="~/${b.slug}/"${w ? ' class="w"' : ''} style="--c:${b.bg};--i:${i % 3}" data-r>${w ? `<picture><source media="(min-width:821px)" srcset="~/assets/img/w-olive.webp">${img(b.tall, b.name)}</picture>` : img(b.tall, b.name)}<div><h2>${b.short || b.name}</h2><p>${b.line}</p><span class="go">See products</span></div></a>`; }).join('')}</div></section>${extra}`);
+<section class="wrap sec"><div class="range">${list.map((b, i) => { const w = list.length % 3 === 1 && i === list.length - 1; return `<a href="~/${b.slug}/"${w ? ' class="w"' : ''} style="--c:${b.bg};--i:${i % 3}" data-r>${w ? `<picture><source media="(min-width:821px)" srcset="~/assets/img/w-olive.webp">${live(b.tall, b.name, 'loading="lazy" data-wide="w-olive"')}</picture>` : live(b.tall, b.name)}<div><h2>${b.short || b.name}</h2><p>${b.line}</p><p class="say1">${b.say[0]}</p><span class="go">See products</span></div></a>`; }).join('')}</div></section>${extra}`);
 rangePage('fat-range-products', 'Fat range', 'Margarine, pure butter, butter blends, ghee and shortening, for bakeries, sweet makers and home kitchens.', fats);
 rangePage('oil-range-products', 'Oil range', 'Sunflower, corn, canola, soybean, palm olein and olive oils, from 250 ml bottles to 20-litre jerry cans.', oils, `
 <section class="bleed" data-p>${loop('wok', 'A chef tossing vegetables in a hot wok')}</section>
@@ -177,16 +179,17 @@ const isSplit = b => b.range === 'oil' && b.rows && b.photo?.startsWith('p-');
 for (const b of brands) {
   const sib = listed.filter(x => x.range === b.range && x.slug !== b.slug), rs = RANGES[b.range === 'fat' ? 0 : 1];
   page(b.slug, `${b.name} | United Flowers`, b.line, `
-<section class="phero" style="--c:${b.bg}"><div class="wrap"><div><p class="crumb"><a href="~/${rs[0]}/">${rs[1]}</a></p><h1>${b.name}</h1><p class="lead">${b.line}</p><a class="btn" href="~/contact-us/">Ask for a quote</a></div>${img(b.cut, b.name, 'fetchpriority="high"')}</div></section>
+<section class="phero" style="--c:${b.bg}"><div class="wrap"><div><p class="crumb"><a href="~/${rs[0]}/">${rs[1]}</a></p><h1>${b.name}</h1><p class="lead">${b.line}</p><a class="btn" href="~/contact-us/">Ask for a quote</a></div>${img(b.cut, b.name, 'fetchpriority="high" data-hop="big"')}</div></section>
 <div class="wrap" style="--c:${b.bg}">${b.items.map(i => {
     const t = `${i.tag ? `<span class="tag">${i.tag}</span>` : ''}<h2>${i.title}</h2><p>${i.text}</p>${i.application ? `<h3>Application</h3><p>${i.application}</p>` : ''}${i.advantages ? `<h3>Advantages</h3><p>${i.advantages}</p>` : ''}${i.note ? `<h3>Butter blend range</h3><p>${i.note}</p>` : ''}${table(i.rows)}`;
-    return i.img ? `<section class="item"><div class="pic${i.cut ? ' c' : ''}" data-r="zoom">${img(i.img, i.title)}</div><div data-r>${t}</div></section>${i.video ? `</div><section class="bleed" data-p>${loop(i.video, i.video === 'ghee' ? 'Melted ghee being poured into a mixing bowl' : 'A knife curling a slice from a block of butter')}</section><div class="wrap" style="--c:${b.bg}">` : ''}` : `<section class="item solo" data-r>${t}</section>`;
+    return i.img ? `<section class="item"><div class="pic${i.cut ? ' c' : ''}" data-r="zoom">${live(i.img, i.title)}</div><div data-r>${t}</div></section>${i.video ? `</div><section class="bleed" data-p>${loop(i.video, i.video === 'ghee' ? 'Melted ghee being poured into a mixing bowl' : 'A knife curling a slice from a block of butter')}</section><div class="wrap" style="--c:${b.bg}">` : ''}` : `<section class="item solo" data-r>${t}</section>`;
   }).join('')}</div>
+${b.say ? `<section class="shout" style="--c:${b.bg}"><p data-r>${b.say[0]}</p></section>` : ''}
 ${isSplit(b) || b.items.at(-1).video ? '' : b.video ? `<section class="bleed" data-p>${loop(b.video, 'A chef tossing vegetables in a hot wok')}</section>` : b.photo ? `<section class="bleed" data-p>${img(b.photo, '')}</section>` : ''}
 ${isSplit(b) ? `<section class="split"><div class="ph" data-p>${img(b.photo, b.name + ' photographed for the catalogue')}</div><div class="tx"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></div></section>` : b.rows ? `<section class="wrap sec"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></section>` : ''}
-${b.wide ? `<section class="wide" data-r>${img(b.wide, b.name + ' packs with their ingredients')}</section>` : ''}
+${b.wide ? `<section class="wide" data-r>${b.wide.startsWith('w-') ? live(b.wide, b.name + ' packs with their ingredients') : img(b.wide, b.name + ' packs with their ingredients')}</section>` : ''}
 ${b.yt ? `<section class="wrap" style="padding-block:clamp(60px,8vw,120px)"><div class="yt" style="background-image:url(~/assets/seq/pour-w-060.webp)"><button class="btn sun" data-id="${b.yt}">Play video from YouTube</button></div><p><a class="go" href="https://www.youtube.com/watch?v=${b.yt}">Watch on YouTube</a></p></section>` : ''}
-<section class="wrap sec"><h2 data-r>More from the ${b.range} range</h2><div class="more">${sib.map(x => `<a href="~/${x.slug}/" style="--c:${x.bg}">${img(x.cut, '')}<span>${x.name}</span></a>`).join('')}</div></section>`);
+<section class="wrap sec"><h2 data-r>More from the ${b.range} range</h2><div class="more">${sib.map(x => `<a href="~/${x.slug}/" style="--c:${x.bg}">${img(x.cut, '', 'loading="lazy" data-hop')}<span>${x.name}</span></a>`).join('')}</div></section>`);
 }
 
 /* ---------- about ---------- */
@@ -203,11 +206,14 @@ page('about-story', 'Our story | United Flowers', 'United Flowers was establishe
 <h3 style="margin:1.6em 0 .6em">Quality management system</h3><p>The scope of United Flowers for Vegetable Oils Company Ltd, Jeddah, is the processing, filling and packing of edible oil and fats. The company:</p><p>a) needs to demonstrate its ability to consistently provide product that meets customer and applicable statutory and regulatory requirements;</p><p>b) aims to enhance customer satisfaction through the effective application of the system, including processes for continual improvement of the system and the assurance of conformity to customer and applicable statutory and regulatory requirements.</p><p>Note 1: As per the international standard, the term “product” only applies to a) product intended for, or required by, a customer; b) any intended output resulting from the product realisation processes.</p><p>Note 2: Statutory and regulatory requirements can be expressed as legal requirements.</p></div></section>`);
 
 /* ---------- catalogue, gallery, careers, contact ---------- */
+// catalogue pages with a scene that can move, by page number
+const MOVES = { 2: 'i-olive', 10: 'unigold-sheet', 12: 'buttercup', 14: 'bakers', 16: 'hanan-ghee', 18: 'linda', 20: 'saba-ghee', 22: 'i-sunflower', 24: 'hanan-oil', 26: 'lamia', 28: 'zlight', 30: 'khlood', 32: 'nakhil', 34: 'uf-sunflower', 36: 'ghoson', 38: 'i-oil' };
 const pdfMB = Math.round(readFileSync(new URL('assets/united-flowers-catalogue.pdf', OUT)).length / 1048576);
 const pg = n => String(n).padStart(2, '0');
 page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 40-page United Flowers product catalogue, in English and Arabic.', `
 <section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All 40 pages of our products, in English and Arabic, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (${pdfMB} MB)</a></p></div></section>
-<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 20 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}"></div>`).join('')}</div>
+<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 20 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}">${MOVES[i * 2 + 2] ? `<div class="lv" data-live="${MOVES[i * 2 + 2]}" data-bg="cat-${pg(i * 2 + 2)}.webp"></div>` : ''}</div>`).join('')}</div>
+<p class="tip">Point at a product to bring it to life. Click a page to turn it.</p>
 <div class="ctl" dir="ltr"><button class="btn" id="pv">Previous</button><output id="pg" style="min-width:7em;text-align:center"></output><button class="btn" id="nx">Next</button></div></div>
 <div class="pages" dir="ltr">${Array.from({ length: 40 }, (_, i) => `<img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">`).join('')}</div></section>`);
 

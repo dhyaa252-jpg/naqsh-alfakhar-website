@@ -52,7 +52,7 @@ const where = {};
 const spread = ([slug, pic, tint, o]) => {
   const b = B(slug); where[slug] = num();
   const nm = b.name.replace('Hanan Butter Blend & Ghee', 'Hanan').replace('Linda Pure Butter Ghee', 'Linda').replace('Hanan Cooking Oil', 'Hanan').replace('Lamia Cooking Oil', 'Lamia').replace('Khlood Palm Olein', 'Khlood').replace('UFVO Oil', 'UFVO');
-  add('full brand', `<img class="bg" src="${img(pic)}"><div class="nm"><h2>${nm}</h2><h2 lang="ar">${nm === 'UFVO' ? 'الزهور المتحدة' : t(nm)}</h2></div>`);
+  add('full brand', `<img class="bg" src="${img(pic)}"><div class="hd"><div><b>${nm}</b><h2>${b.say[0]}</h2></div><div lang="ar"><b>${nm === 'UFVO' ? 'الزهور المتحدة' : t(nm)}</b><h2>${b.say[1]}</h2></div></div>`, `--k:${pic}`);
   const rows = b.rows || b.items.flatMap(i => i.rows || []), its = b.items;
   const one = its.length === 1, i = its[0], first = x => x.match(/^.*?[.؟](?=\s|$)/)[0];
   const top = o.band ? `<div class="band"><img src="${img(o.band)}" style="object-position:${o.pos}"></div>` : '';
@@ -64,7 +64,7 @@ const spread = ([slug, pic, tint, o]) => {
 const guide = (title, rowsG, tint, note) => add('guide', `<div class="in"><div class="gh"><h2>${title[0]}</h2><h2 lang="ar">${title[1]}</h2></div><table class="g"><tbody>${rowsG.map(([e, a, list]) => `<tr><th>${e}<span lang="ar">${a}</span></th><td>${list.map(([n, s]) => `<span class="chip">${n}<em>${where_(s)}</em></span>`).join('')}</td></tr>`).join('')}</tbody></table></div>${foot()}`, `--t:${tint}`);
 const where_ = s => `@@${s}@@`;
 
-add('full brand', `<img class="bg" src="${img('i-butter')}"><div class="nm big"><h2>Fats</h2><h2 lang="ar">الدهون</h2></div>`); const fatP = num() - 1;
+add('full brand', `<img class="bg" src="${img('i-butter')}"><div class="nm big"><h2>Fats</h2><h2 lang="ar">الدهون</h2></div><div class="q"><p>Every feast has its secret.</p><p lang="ar">لكل وليمة سرّها.</p></div>`); const fatP = num() - 1;
 const U = 'unigold-croissant-margarine-sheets', BC = 'butter-cup', BS = 'bakers-street', HF = 'hanan', LN = 'linda-pure-butter-ghee', SB = 'saba-vegetable-ghee';
 guide(['Which fat for what?', 'أي دهن لأي استخدام؟'], [
   ['Croissants', 'الكرواسان', [['UniGold sheets', U], ['Buttercup', BC]]],
@@ -77,7 +77,7 @@ guide(['Which fat for what?', 'أي دهن لأي استخدام؟'], [
   ['Deep frying', 'القلي العميق', [['UniGold liquid shortening', U]]],
 ], '#fbeeb8');
 FAT.forEach(spread);
-add('full brand', `<img class="bg" src="${img('i-sunflower')}"><div class="nm big"><h2>Oils</h2><h2 lang="ar">الزيوت</h2></div>`); const oilP = num() - 1;
+add('full brand', `<img class="bg" src="${img('i-sunflower')}"><div class="nm big"><h2>Oils</h2><h2 lang="ar">الزيوت</h2></div><div class="q"><p>Every meal starts with a drop.</p><p lang="ar">كل وجبة تبدأ بقطرة.</p></div>`); const oilP = num() - 1;
 const HO = 'hananoil', LM = 'lamia-cooking-oil', ZL = 'z-light', KH = 'khlood-cooking-oil', FN = 'frai-nakhil', UF = 'ufvo-oil', GH = 'ghoson-alsham';
 const plant = (n, e, a, list) => [`<img src="${img(n)}">${e}`, a, list];
 guide(['Which plant, which oil?', 'من أي نبتة يأتي زيتك؟'], [
@@ -114,7 +114,7 @@ footer{position:absolute;inset:auto 16mm 9mm;display:flex;justify-content:space-
 .cover header{position:absolute;top:15mm;left:16mm;background:#fff;border-radius:5mm;padding:5mm 6mm}.cover .logo{display:block;height:17mm}
 .cover .ct{position:absolute;inset:auto 16mm 13mm;display:flex;justify-content:space-between;align-items:end}.cover h1{font-size:30pt;line-height:1.05;letter-spacing:-.03em;width:80mm}.cover h1[lang]{letter-spacing:0;line-height:1.35}
 .say{position:absolute;inset:20mm 16mm auto;display:flex;justify-content:space-between;gap:12mm}.say h2{flex:1;font-size:34pt;line-height:1.08;letter-spacing:-.035em}.say h2[lang]{letter-spacing:0;line-height:1.4}
-.nm{position:absolute;inset:17mm 16mm auto;display:flex;justify-content:space-between;align-items:baseline;gap:8mm}.nm h2{font-size:43pt;line-height:1.02;letter-spacing:-.04em;max-width:112mm}.nm h2[lang]{letter-spacing:0;line-height:1.3}.nm.big h2{font-size:78pt}
+.nm{position:absolute;inset:17mm 16mm auto;display:flex;justify-content:space-between;align-items:baseline;gap:8mm}.nm h2{font-size:43pt;line-height:1.02;letter-spacing:-.04em;max-width:112mm}.nm h2[lang]{letter-spacing:0;line-height:1.3}.nm.big h2{font-size:78pt}.hd{position:absolute;inset:14mm 16mm auto;display:grid;grid-template-columns:1fr 1fr;gap:8mm}.hd b{display:block;font-size:14pt;line-height:1.4;margin-bottom:1.5mm}.hd h2{font-size:33pt;line-height:1.04;letter-spacing:-.04em;text-wrap:balance}.hd [lang] h2,.hd h2[lang]{letter-spacing:0;line-height:1.34}.q{position:absolute;inset:auto 16mm 14mm;display:flex;justify-content:space-between;align-items:end;gap:8mm}.q p{font-size:23pt;font-weight:600;line-height:1.12;letter-spacing:-.025em;max-width:84mm;text-wrap:balance}.q p[lang]{letter-spacing:0;line-height:1.45}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:10mm;margin-bottom:9mm}.gh h2{font-size:27pt;line-height:1.1;letter-spacing:-.03em}.gh h2[lang]{letter-spacing:0;line-height:1.35}
 .in{padding:18mm 16mm 20mm}
 .toc{background:#fff}.toc .in{padding-top:16mm}.toc h3,.row{display:grid;grid-template-columns:1fr auto 12mm;align-items:baseline;gap:4mm;font-size:16pt;border-bottom:.5mm solid #14210f;padding:3.4mm 0 1mm}.toc .row{font-size:11.5pt;border-width:.2mm;padding-bottom:1.6mm}.toc em{font-style:normal;text-align:right;font-weight:600}
@@ -133,7 +133,13 @@ let html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>United F
 html = html.replace(/@@([\w-]+)@@/g, (_, s) => where[s]);
 writeFileSync(new URL('catalogue.html', HERE), html);
 console.log(pages.length + ' pages laid out');
-if (!process.argv.includes('--html')) {
+if (process.argv.includes('--backdrops')) {
+  // pages whose scene moves in the flip book, with the picture replaced by its empty backdrop: catalogue/bg/<name>.jpg -> catalogue/bg/cat-NN.png
+  const pw = createRequire('/opt/node22/lib/node_modules/')('playwright'), b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 1.2 });
+  writeFileSync(new URL('backdrops.html', HERE), html.replace(/(<img class="bg" src=")([\w-]+\.jpg)/g, (m, a, f) => existsSync(new URL('bg/' + f, HERE)) ? a + 'bg/' + f : m)); await p.goto(new URL('backdrops.html', HERE).href); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500);
+  for (const n of await p.evaluate(() => [...document.querySelectorAll('.page')].flatMap((e, i) => e.querySelector('.bg[src^="bg/"]') ? [i + 1] : []))) await p.locator('.page').nth(n - 1).screenshot({ path: new URL(`bg/cat-${String(n).padStart(2, '0')}.png`, HERE).pathname });
+  await b.close();
+} else if (!process.argv.includes('--html')) {
   let pw; try { pw = await import('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
   const b = await pw.chromium.launch(), p = await b.newPage(); await p.goto(new URL('catalogue.html', HERE).href); await p.evaluate(() => document.fonts.ready);
   const over = await p.evaluate(() => [...document.querySelectorAll('.page')].flatMap((s, i) => { const f = s.querySelector('footer'), k = s.querySelector('.in,.tx,.col'); if (!f || !k) return []; const last = k.lastElementChild.getBoundingClientRect().bottom, top = f.getBoundingClientRect().top; return last > top - 6 ? [`page ${i + 1}: text runs ${Math.round(last - top + 6)}px into the page number`] : []; }));
