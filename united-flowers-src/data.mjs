@@ -18,6 +18,18 @@ const pastry = {
   rows: [['1021', 'Pastry margarine', '2.5 kg × 10 = 25 kg', 'Box', '', M18]],
 };
 
+// Product ranges. A new kind of product needs one entry here, brands with the same `range`, and Arabic in ar.mjs: its page, menu entry, home card,
+// filter, footer link, sitemap entry and catalogue section follow by themselves. A range with no brands yet shows nowhere.
+// pic: tall picture for the home card; thumb: square picture for the menu (leave either out and the first brand's pack is used)
+export const ranges = [
+  { id: 'fat', slug: 'fat-range-products', menu: 'Fat range products', title: 'Fat range', short: 'Fats', more: 'More from the fat range', pic: 't-hanan-ghee', thumb: 'n-unigold-sheet',
+    lead: 'Margarine, pure butter, butter blends, ghee and shortening, for bakeries, sweet makers and home kitchens.',
+    book: { pic: 'fats', ar: 'الدهون', line: ['Every feast has its secret.', 'لكل وليمة سرّها.'] } },
+  { id: 'oil', slug: 'oil-range-products', menu: 'Oil range products', title: 'Oil range', short: 'Oils', more: 'More from the oil range', pic: 't-hanan-oil', thumb: 'n-hanan-oil',
+    lead: 'Sunflower, corn, canola, soybean, palm olein and olive oils, from 250 ml bottles to 20-litre jerry cans.',
+    book: { pic: 'oils', ar: 'الزيوت', line: ['Every meal starts with a drop.', 'كل وجبة تبدأ بقطرة.'] } },
+];
+
 export const brands = [
   { slug: 'unigold-croissant-margarine-sheets', say: ['Layers worth the wait.', 'طبقات تستحق الانتظار.'], tall: 't-unigold-sheet', name: 'UniGold', range: 'fat', logo: 'unigold', cut: 'unigold', bg: '#f6d9c4', photo: 'p-croissants',
     line: 'Margarine for crisp, golden layers, and shortening for the fryer.',

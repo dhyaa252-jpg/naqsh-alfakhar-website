@@ -11,6 +11,19 @@ The finished site is the `united-flowers/` folder: plain HTML, CSS and JavaScrip
 - `build.mjs`: page templates. Run `node build.mjs` after any change to rebuild `united-flowers/`
 - `united-flowers/assets/`: styles, script, images, videos and the catalogue PDF. A video with a lighter `-m.mp4` copy beside it sends that one to phones
 
+## Adding a new kind of product
+
+The menu, home page, products page with its search and filters, footer, sitemap and catalogue all follow two lists in `data.mjs`:
+
+1. `ranges`: add one entry (id, page address, names, a short description). It stays invisible until a brand belongs to it.
+2. `brands`: add each brand with `range` set to that id, a background colour `bg`, and `cut`, its pack photo on a transparent background, saved as `united-flowers/assets/img/<name>.webp` (about 900 px tall). Each product in `items` can have its own photo in `pack`.
+3. Run `node build.mjs`. It stops and lists every text that still needs Arabic; add those to `ar.mjs` and run it again.
+4. For the catalogue, `bash scenes/flip.sh <layers folder>` as below, or with an empty folder if no scene changed. Extra pages and contents entries appear by themselves, with notes pages added to reach a multiple of four.
+
+A pack photo is enough: tiles, product pages and catalogue pages place it on the brand's colour. When a brand gets a 3D scene of its own, name its pictures in `tall`, `img` and `BOOK` in `catalogue.mjs`, like the others.
+
+Colours for light and dark, and the text sizes, are at the top of `united-flowers/assets/site.css` (`:root`, `.night`, `.size0` to `.size3`). Large areas keep only part of a brand's colour at night (`--keep`).
+
 Page addresses match the previous WordPress site, so existing links keep working.
 
 Every page is built twice: English at `/page/` and Arabic, right to left, at `/ar/page/`. The button in the header switches between the two.

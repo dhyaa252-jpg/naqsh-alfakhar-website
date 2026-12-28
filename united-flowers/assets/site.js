@@ -16,9 +16,23 @@ matchMedia('(min-width:1021px)').addEventListener('change',e=>{if(e.matches&&top
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');seen.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px'});
 $$('[data-r]').forEach(e=>seen.observe(e));
 
-/* "Pause animations" in the footer: remembered from page to page */
-const R=D.documentElement,still=$('#still');
-if(still){if(calm)still.remove();else{const set=v=>{R.classList.toggle('paused',v);R.dispatchEvent(new Event('motion'));$$('video[data-src]').forEach(m=>v?m.pause():m.seen&&m.play().catch(()=>{}))};let kept=null;try{kept=localStorage.getItem('still')}catch{}if(kept)R.classList.add('paused');still.addEventListener('click',()=>{const v=!R.classList.contains('paused');set(v);try{v?localStorage.setItem('still','1'):localStorage.removeItem('still')}catch{}})}}
+/* display settings: light or dark, text size, animations; remembered from page to page */
+const R=D.documentElement,aa=$('#aa'),panel=$('#panel'),dusk=matchMedia('(prefers-color-scheme:dark)'),kept=k=>{try{return localStorage.getItem(k)||''}catch{return''}};
+const apply={
+  theme(v){const n=v==='dark'||v!=='light'&&dusk.matches;R.classList.toggle('night',n);$('meta[name=theme-color]').content=n?'#10160d':'#ffffff';R.dispatchEvent(new Event('theme'))},
+  size(v){R.classList.remove('size0','size2','size3');if(v&&v!=='1')R.classList.add('size'+v);dispatchEvent(new Event('resize'))},
+  still(v){R.classList.toggle('paused',!!v);R.dispatchEvent(new Event('motion'));$$('video[data-src]').forEach(m=>v?m.pause():m.seen&&m.play().catch(()=>{}))}};
+if(aa){const now={theme:kept('theme')||'auto',size:kept('size')||'1',still:kept('still')},mark=()=>$$('.seg button',panel).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===now[b.parentNode.dataset.k])),open=v=>{panel.hidden=!v;aa.setAttribute('aria-expanded',v)};mark();
+  aa.addEventListener('click',()=>open(panel.hidden));D.addEventListener('click',e=>{if(!panel.hidden&&!e.target.closest('.set'))open(false)});D.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){open(false);aa.focus()}});
+  panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentNode.dataset.k,v=b.dataset.v;now[k]=v;try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}apply[k](v);mark()});
+  dusk.addEventListener('change',()=>apply.theme(now.theme))}
+
+/* all products: search and range buttons */
+const q=$('#q');
+if(q){const C=$$('.card'),B=$$('[data-range][aria-pressed]'),none=$('.none'),out=$('#found');let range='';const plain=t=>t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[’']/g,''),T=C.map(c=>plain(c.dataset.q));
+  const say=n=>rtl?(n===0?'':n===1?'منتج واحد':n===2?'منتجان':n<11?n+' منتجات':n+' منتجًا'):n===0?'':n+(n===1?' product':' products');
+  const run=()=>{const w=plain(q.value).split(/\s+/).filter(Boolean);let n=0;C.forEach((c,i)=>{const ok=(!range||c.dataset.range===range)&&w.every(x=>T[i].includes(x));c.hidden=!ok;n+=ok});out.textContent=say(n);none.hidden=n>0};
+  q.addEventListener('input',run);B.forEach(b=>b.addEventListener('click',()=>{range=b.dataset.range;B.forEach(x=>x.setAttribute('aria-pressed',x===b));run()}));run()}
 
 /* "What are you cooking?" */
 const cook=$('.cook');
@@ -74,7 +88,8 @@ if(C){cut=new Seq($('canvas',C),'cut',60,true);const st=$$('.steps>*',C),n=st.le
   else pin(C,p=>{cut.draw(span(p,0,.92));st.forEach((s,i)=>{const o=window4(p,i/n,(i+1)/n,.06);show(s,o);s.style.transform=`translateY(${(p*n-i-.5)*-46}px)`})})}
 
 const O=$('#oils');
-if(O&&!calm){const tr=$('.track',O),sl=$$('.slide',O),stage=$('.stage',O),pip=$('.pips i',O),n=sl.length,rgb=sl.map(s=>s.dataset.c.match(/\w\w/g).map(h=>parseInt(h,16))),im=sl.map(s=>$('img',s)),gh=sl.map(s=>$('.ghost',s));
+if(O&&!calm){let rgb;const tint=()=>{const n=R.classList.contains('night');rgb=sl.map(s=>s.dataset.c.match(/\w\w/g).map((h,k)=>n?mix([16,22,13][k],parseInt(h,16),.24):parseInt(h,16)))};const tr=$('.track',O),sl=$$('.slide',O),stage=$('.stage',O),pip=$('.pips i',O),n=sl.length,im=sl.map(s=>$('img',s)),gh=sl.map(s=>$('.ghost',s));
+  tint();R.addEventListener('theme',()=>{tint();scenes.forEach(s=>s.v=null);kick()});
   pin(O,p=>{const x=p*(n-1),i=Math.min(n-2,Math.floor(x)),raw=x-i,f=ease(ease(raw)),pos=i+f;tr.style.transform=`translate3d(${-pos*100*S}vw,0,0)`;stage.style.background=`rgb(${rgb[i].map((c,k)=>Math.round(mix(c,rgb[i+1][k],f)))})`;pip.style.transform=`scaleX(${p})`;
     for(let k=Math.max(0,i-1);k<Math.min(n,i+3);k++){const d=k-pos;if(im[k])im[k].style.transform=`translateX(${d*18*S}vw) rotate(${d*14*S}deg) scale(${1-Math.min(.35,Math.abs(d)*.35)})`;if(gh[k])gh[k].style.transform=`translateX(${d*-55*S}vw)`}});
   O.addEventListener('focusin',e=>{const k=sl.indexOf(e.target.closest('.slide'));if(k>=0&&e.target.matches(':focus-visible')){stage.scrollLeft=0;scrollTo(0,O.offsetTop+(O.offsetHeight-innerHeight)*k/(n-1))}})}

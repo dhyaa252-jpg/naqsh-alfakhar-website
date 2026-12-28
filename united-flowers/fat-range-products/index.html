@@ -11,16 +11,18 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/img/favicon.png?v=2db4e050">
 <link rel="preload" href="../assets/fonts/readex-pro-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=c8d66f2c">
-<script>{const c=document.documentElement.classList;c.add('js');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)c.remove('calm')}</script>
+<link rel="stylesheet" href="../assets/site.css?v=9e3b1bcf">
+<script>{const c=document.documentElement.classList,g=k=>{try{return localStorage.getItem(k)}catch{}},m=q=>matchMedia(q).matches,t=g('theme'),z=g('size');c.add('js');if(!m('(prefers-reduced-motion:reduce)'))c.remove('calm');if(t==='dark'||t!=='light'&&m('(prefers-color-scheme:dark)')){c.add('night');document.querySelector('meta[name=theme-color]').content='#10160d'}if(z&&z!=='1')c.add('size'+z);if(g('still'))c.add('paused')}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
 <a class="logo" href="../"><img src="../assets/img/logo.webp?v=810dd96f" width="640" height="172" alt="United Flowers for Vegetable Oils Co., Ltd."></a>
 <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
-<nav class="nav" id="nav" aria-label="Main"><ul><li><a href="../">Home</a></li><li><a href="../about-story/">About us</a></li><li><details><summary>Products</summary><ul><li><a href="../fat-range-products/" aria-current="page">Fat range products</a></li><li><a href="../oil-range-products/">Oil range products</a></li></ul></details></li><li><a href="../catalogue/">Catalogue</a></li><li><a href="../careers/">Careers</a></li><li><a href="../gallery/">Gallery</a></li><li><a href="../contact-us/">Contact us</a></li></ul></nav>
+<nav class="nav" id="nav" aria-label="Main"><ul><li><a href="../">Home</a></li><li><a href="../about-story/">About us</a></li><li><details><summary>Products</summary><div class="menu" style="--n:2"><a href="../fat-range-products/" aria-current="page"><img src="../assets/img/n-unigold-sheet.webp?v=789ce99c" width="1080" height="1080" alt="" loading="lazy"><span>Fat range products</span></a><a href="../oil-range-products/"><img src="../assets/img/n-hanan-oil.webp?v=c1e84c22" width="1080" height="1080" alt="" loading="lazy"><span>Oil range products</span></a><a class="all" href="../products/"><span>All products</span></a></div></details></li><li><a href="../catalogue/">Catalogue</a></li><li><a href="../careers/">Careers</a></li><li><a href="../gallery/">Gallery</a></li><li><a href="../contact-us/">Contact us</a></li></ul></nav>
 <a class="lang" href="../ar/fat-range-products/" lang="ar" hreflang="ar">العربية</a>
+<div class="set"><button class="aa" id="aa" aria-expanded="false" aria-controls="panel" aria-label="Display settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
+<div class="panel" id="panel" role="group" aria-label="Display settings" hidden><p>Appearance</p><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Automatic</button></div><p>Text size</p><div class="seg az" data-k="size"><button data-v="0" aria-label="Small text">A</button><button data-v="1" aria-label="Normal text">A</button><button data-v="2" aria-label="Large text">A</button><button data-v="3" aria-label="Extra large text">A</button></div><p class="mv">Animations</p><div class="seg mv" data-k="still"><button data-v="">On</button><button data-v="1">Off</button></div></div></div>
 </div><span class="bar" aria-hidden="true"></span></header>
 <main id="main">
 
@@ -30,9 +32,9 @@
 <footer class="foot"><div class="wrap"><div class="g">
 <div><a class="logo" href="../"><img src="../assets/img/logo.webp?v=810dd96f" width="640" height="172" alt="United Flowers home" style="width:auto"></a><p>We are all about bringing healthy fat and oil products from United Flowers to our customers.</p><p lang="ar">شركة الزهور المتحدة للزيوت النباتية المحدودة</p></div>
 <div><h2>Company</h2><ul><li><a href="../about-story/">About us</a></li><li><a href="../catalogue/">Catalogue</a></li><li><a href="../careers/">Careers</a></li><li><a href="../gallery/">Gallery</a></li><li><a href="../contact-us/">Contact us</a></li></ul></div>
-<div><h2>Products</h2><ul><li><a href="../fat-range-products/">Fat range products</a></li><li><a href="../oil-range-products/">Oil range products</a></li></ul></div>
+<div><h2>Products</h2><ul><li><a href="../fat-range-products/">Fat range products</a></li><li><a href="../oil-range-products/">Oil range products</a></li><li><a href="../products/">All products</a></li></ul></div>
 <div><h2>Find us</h2>United Flowers for Vegetable Oils Co. Ltd.<br>Jeddah Industrial City, Phase III<br>5119, Al-Mahjar, Unit No. 1<br>Jeddah 22423 – 7990, KSA<br><a href="tel:+966122682000">+966-12-268 2000</a><br><a href="mailto:info@unitedflowers.biz">info@unitedflowers.biz</a></div>
-</div><p class="mo"><button id="still" type="button"><span class="a">Pause animations</span><span class="b">Play animations</span></button></p><small>© 2024–2026 United Flowers. All rights reserved.</small></div></footer>
-<script src="../assets/site.js?v=e3d3e396" defer></script><script src="../assets/live.js?v=d0872fba" defer></script>
+</div><small>© 2024–2026 United Flowers. All rights reserved.</small></div></footer>
+<script src="../assets/site.js?v=33b66adb" defer></script><script src="../assets/live.js?v=3166cf8d" defer></script>
 </body>
 </html>

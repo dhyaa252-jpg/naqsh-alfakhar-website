@@ -1,7 +1,7 @@
 // Builds the static site into ../united-flowers.  Usage: node build.mjs
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { brands, company as co, dishes } from './data.mjs';
+import { brands, company as co, dishes, ranges } from './data.mjs';
 import { ar as AR, patterns } from './ar.mjs';
 const OUT = new URL('../united-flowers/', import.meta.url);
 const SITE = 'https://unitedflowers.biz/';
@@ -12,11 +12,11 @@ const LIVE = new URL('assets/live/', OUT), liveV = hash(readdirSync(LIVE).sort()
 const fresh = html => html.replace(/assets\/[\w./-]+\.(?:webp|jpg|png|mp4|pdf|css|js|svg)(?=["' )])/g, f => f + stamp(f));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const tel = s => 'tel:' + s.replace(/[^+\d]/g, '');
-const listed = brands.filter(b => !b.hidden), fats = listed.filter(b => b.range === 'fat'), oils = listed.filter(b => b.range === 'oil');
+const listed = brands.filter(b => !b.hidden);
+const inRange = id => listed.filter(b => b.range === id), RANGES = ranges.filter(r => inRange(r.id).length);
 
 const ORG = { '@context': 'https://schema.org', '@type': 'Organization', name: co.legal, alternateName: ['United Flowers', co.ar], url: SITE, logo: SITE + 'assets/img/logo.webp', email: co.email, telephone: co.phone, faxNumber: co.fax, foundingDate: '2009', address: { '@type': 'PostalAddress', streetAddress: '5119, Al-Mahjar, Unit No. 1, Jeddah Industrial City, Phase III', addressLocality: 'Jeddah', postalCode: '22423', addressCountry: 'SA' } };
 const NAV = [['', 'Home'], ['about-story', 'About us'], null, ['catalogue', 'Catalogue'], ['careers', 'Careers'], ['gallery', 'Gallery'], ['contact-us', 'Contact us']];
-const RANGES = [['fat-range-products', 'Fat range products'], ['oil-range-products', 'Oil range products']];
 
 /* ---------- Arabic: every visible text and label is looked up in ar.mjs ---------- */
 const missing = new Set(), used = new Set();
@@ -32,7 +32,7 @@ const t = s => {
 const raw = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 const attr = s => esc(t(raw(s)).replace(/<[^>]+>/g, ''));
 const toArabic = html => html.split(/(<script[^]*?<\/script>|<[^>]+>)/).map((part, i) => i % 2
-  ? part.startsWith('<script') ? part : part.replace(/ (alt|aria-label|title|data-l|data-subject|content)="([^"]+)"/g, (m, n, v) => n === 'content' && !/name="description"|og:title|og:description/.test(part) ? m : ` ${n}="${attr(v)}"`)
+  ? part.startsWith('<script') ? part : part.replace(/ (alt|aria-label|title|placeholder|data-l|data-subject|content)="([^"]+)"/g, (m, n, v) => n === 'content' && !/name="description"|og:title|og:description/.test(part) ? m : ` ${n}="${attr(v)}"`)
   : part.replace(/\S(?:[^]*\S)?/, x => t(raw(x)))).join('');
 
 // page() writes both languages: / in English, /ar/ in Arabic, with the same page addresses
@@ -56,15 +56,17 @@ function write(lang, slug, title, desc, body) {
 <link rel="icon" href="${b}assets/img/favicon.png">
 <link rel="preload" href="${b}assets/fonts/readex-pro-${isAr ? 'arabic' : 'latin'}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${b}assets/site.css">
-<script>{const c=document.documentElement.classList;c.add('js');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)c.remove('calm')}</script>${slug ? '' : `\n<script type="application/ld+json">${JSON.stringify(ORG)}</script>`}
+<script>{const c=document.documentElement.classList,g=k=>{try{return localStorage.getItem(k)}catch{}},m=q=>matchMedia(q).matches,t=g('theme'),z=g('size');c.add('js');if(!m('(prefers-reduced-motion:reduce)'))c.remove('calm');if(t==='dark'||t!=='light'&&m('(prefers-color-scheme:dark)')){c.add('night');document.querySelector('meta[name=theme-color]').content='#10160d'}if(z&&z!=='1')c.add('size'+z);if(g('still'))c.add('paused')}</script>${slug ? '' : `\n<script type="application/ld+json">${JSON.stringify(ORG)}</script>`}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
 <a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers for Vegetable Oils Co., Ltd."></a>
 <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i></button>
-<nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(n => n ? link(n) : `<li><details><summary>Products</summary><ul>${RANGES.map(link).join('')}</ul></details></li>`).join('')}</ul></nav>
+<nav class="nav" id="nav" aria-label="Main"><ul>${NAV.map(n => n ? link(n) : `<li><details${RANGES.length > 2 ? ' class="many"' : ''}><summary>Products</summary><div class="menu" style="--n:${Math.min(4, Math.max(2, RANGES.length))}">${RANGES.map(r => `<a href="${href(r.slug)}"${r.slug === slug ? ' aria-current="page"' : ''}>${thumb(r).replace('~/', b)}<span>${r.menu}</span></a>`).join('')}<a class="all" href="${href('products')}"${slug === 'products' ? ' aria-current="page"' : ''}><span>All products</span></a></div></details></li>`).join('')}</ul></nav>
 @@SWITCH@@
+<div class="set"><button class="aa" id="aa" aria-expanded="false" aria-controls="panel" aria-label="Display settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
+<div class="panel" id="panel" role="group" aria-label="Display settings" hidden><p>Appearance</p><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Automatic</button></div><p>Text size</p><div class="seg az" data-k="size"><button data-v="0" aria-label="Small text">A</button><button data-v="1" aria-label="Normal text">A</button><button data-v="2" aria-label="Large text">A</button><button data-v="3" aria-label="Extra large text">A</button></div><p class="mv">Animations</p><div class="seg mv" data-k="still"><button data-v="">On</button><button data-v="1">Off</button></div></div></div>
 </div><span class="bar" aria-hidden="true"></span></header>
 <main id="main">
 ${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/send.php', b + 'send.php').replaceAll('@@LANG@@', lang).replaceAll('~/', h)}
@@ -72,9 +74,9 @@ ${body.replaceAll('~/assets/', b + 'assets/').replaceAll('~/send.php', b + 'send
 <footer class="foot"><div class="wrap"><div class="g">
 <div><a class="logo" href="${href('')}"><img src="${b}assets/img/logo.webp" width="640" height="172" alt="United Flowers home" style="width:auto"></a><p>We are all about bringing healthy fat and oil products from United Flowers to our customers.</p>@@NAME@@</div>
 <div><h2>Company</h2><ul>${[NAV[1], NAV[3], NAV[4], NAV[5], NAV[6]].map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
-<div><h2>Products</h2><ul>${RANGES.map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
+<div><h2>Products</h2><ul>${[...RANGES.map(r => [r.slug, r.menu]), ['products', 'All products']].map(([s, t]) => `<li><a href="${href(s)}">${t}</a></li>`).join('')}</ul></div>
 <div><h2>Find us</h2>${co.legal}<br>${co.address.join('<br>')}<br><a href="${tel(co.phone)}">${co.phone}</a><br><a href="mailto:${co.email}">${co.email}</a></div>
-</div><p class="mo"><button id="still" type="button"><span class="a">Pause animations</span><span class="b">Play animations</span></button></p><small>© 2024–${new Date().getFullYear()} United Flowers. All rights reserved.</small></div></footer>
+</div><small>© 2024–${new Date().getFullYear()} United Flowers. All rights reserved.</small></div></footer>
 <script src="${b}assets/site.js" defer></script><script src="${b}assets/live.js" defer></script>
 </body>
 </html>
@@ -101,6 +103,11 @@ const sizeOf = n => {
 const img = (n, alt, extra = 'loading="lazy"') => { const [w, h] = sizeOf(n); return `<img src="~/assets/img/${n}.webp" width="${w}" height="${h}" alt="${esc(alt)}" ${extra}>`; };
 // pictures that come alive under the mouse (assets/live.js): data-live names the layered scene, data-cut how much of its top the square crop leaves out
 const live = (n, alt, extra = 'loading="lazy"') => img(n, alt, `${extra} data-live="${n.replace(/^[nt]-/, '')}"${n.startsWith('n-') ? ` data-cut="${n.startsWith('n-i-') ? .23 : .185}"` : ''}`);
+const has = n => n && existsSync(new URL(`assets/img/${n}.webp`, OUT));
+const thumb = r => { const n = has(r.thumb) ? r.thumb : inRange(r.id)[0].cut; return img(n, ''); };
+// a tile's picture: the brand's scene, or, until it has one, its pack photo on the brand's colour
+const tile = (n, b, extra) => has(n) ? live(n, b.name, extra) : `<span class="plain">${img(b.cut, b.name, 'loading="lazy" data-hop')}</span>`;
+const itemPic = (i, b, quiet = '') => has(i.img) ? live(i.img, i.title, 'loading="lazy"' + quiet) : `<span class="plain">${img(has(i.pack) ? i.pack : b.cut, i.title, 'loading="lazy" data-hop')}</span>`;
 const loop = (n, alt) => `<video muted loop playsinline preload="none" poster="~/assets/video/${n}.webp" data-src="~/assets/video/${n}.mp4"${existsSync(new URL(`../united-flowers/assets/video/${n}-m.mp4`, import.meta.url)) ? ` data-small="~/assets/video/${n}-m.mp4"` : ''} aria-label="${esc(alt)}"></video>`;
 const film = (n, label, p = '') => `<div class="film"${p}><video controls playsinline preload="none" poster="~/assets/video/${n}.webp" src="~/assets/video/${n}.mp4" aria-label="${esc(label)}"></video><button aria-label="Play: ${esc(label)}"></button></div>`;
 const L = s => brands.find(b => b.slug === s);
@@ -146,6 +153,8 @@ page('', 'United Flowers | Edible oils and fats, made in Jeddah', 'United Flower
 <section class="sec wrap"><p class="say">At United Flowers we value the ever-growing number of customers and consumers of our products.</p>
 <div><p class="lead" data-r>It motivates us to continuously realise our lasting endeavour to keep them satisfied. Our overall strength and expertise in manufacturing and distribution, constantly being improved to adapt to the modern techniques available in our field, remains fully committed to our ambition of household recognition for quality, value and convenience in the FMCG sector.</p><p data-r style="--i:1">${a('about-story', 'Read our story')}</p></div></section>
 
+<section class="wrap ours"><h2 data-r>Our ranges</h2><div class="rcards${RANGES.length > 2 ? ' many' : ''}">${RANGES.map((r, i) => `<a href="~/${r.slug}/" style="--c:${inRange(r.id)[0].bg};--i:${i % 3}" data-r>${tile(r.pic, inRange(r.id)[0])}<div><h3>${r.title}</h3><p>${r.lead}</p><span class="go">See products</span></div></a>`).join('')}</div></section>
+
 <section class="pin" id="cut"><div class="stage"><div class="cutc"><canvas role="img" aria-label="A knife curling a slice from a block of butter"></canvas></div><div class="steps">
 <div><h2>Fats for every kind of baking</h2><p class="lead">Margarine, butter, blends, ghee and shortening, for bakers and for home.</p>${a('fat-range-products', 'See the fat range')}</div>
 <div><h2>Layers that lift</h2><p class="lead">UniGold sheets are exceptionally pliable and don’t crack during lamination.</p>${a('unigold-croissant-margarine-sheets', 'UniGold')}</div>
@@ -168,7 +177,7 @@ ${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:
 
 <section class="sec wrap"><h2 data-r>Wherever food is made</h2><div class="kit">${kit.map(([v, c], i) => `<figure data-r="zoom" style="--i:${i % 3}">${loop(v, c)}<figcaption>${c}</figcaption></figure>`).join('')}</div></section>
 
-<section class="fam"><div class="wrap"><h2 data-r>The whole family</h2><p class="lead" data-r>Run your finger or mouse along the row.</p></div><div class="lineup" dir="ltr">${family.map(([s, c, h]) => `<a href="~/${s}/" style="--h:${h}">${img(c, L(s).short || L(s).name)}</a>`).join('')}</div></section>
+<section class="fam"><div class="wrap"><h2 data-r>The whole family</h2><p class="lead" data-r>Run your finger or mouse along the row.</p></div><div class="lineup" dir="ltr">${[...family, ...listed.filter(b => !family.some(f => f[0] === b.slug)).map(b => [b.slug, b.cut, b.height || 1])].map(([s, c, h]) => `<a href="~/${s}/" style="--h:${h}">${img(c, L(s).short || L(s).name)}</a>`).join('')}</div></section>
 
 <section class="wrap" style="padding-block:clamp(72px,10vw,160px)"><h2 data-r>Our brands</h2><div class="mosaic">${[...new Map(listed.map(b => [b.logo || b.slug, b])).values()].map((b, i) => `<a href="~/${b.slug}/" data-r="zoom" style="--i:${i % 4}"${b.logo ? '' : ' class="w"'}>${b.logo ? img('l-' + b.logo, b.short || b.name) : `<b>${b.name}</b>`}</a>`).join('')}</div></section>
 
@@ -177,34 +186,41 @@ ${slides.map(([s, im, n, t, c]) => `<div class="slide" data-c="${c}" style="--c:
 
 <section class="sec clip"><div class="wrap"><div class="filmhead" style="margin:0"><h2 data-r>Meet us at the exhibition</h2><p data-r>${a('gallery', 'See the gallery')}</p></div></div><div class="clip"><div class="strip">${['image4', 'image6', 'image1-1', 'image3-1', 'image1', 'image2'].map(n => img(`g-${n}-t`, 'The United Flowers team and visitors at our exhibition stand')).join('')}</div></div></section>
 
-<section class="dark sec"><div class="wrap two"><div><h2 data-r>Let’s talk oil</h2><p data-r style="margin-top:34px"><a class="btn sun" href="~/contact-us/">Send us a message</a></p></div>${contactFacts}</div></section>`);
+<section class="dark sec"><div class="wrap two"><div><h2 data-r>Let’s work together</h2><p data-r style="margin-top:34px"><a class="btn sun" href="~/contact-us/">Send us a message</a></p></div>${contactFacts}</div></section>`);
 
 /* ---------- ranges ---------- */
 const rangePage = (slug, title, lead, list, extra = '') => page(slug, `${title} | United Flowers`, lead, `
 <section class="sunny"><div class="wrap head"><h1>${title}</h1><p class="lead">${lead}</p></div></section>
-<section class="wrap sec"><div class="range">${list.map((b, i) => { const w = list.length % 3 === 1 && i === list.length - 1; return `<a href="~/${b.slug}/"${w ? ' class="w"' : ''} style="--c:${b.bg};--i:${i % 3}" data-r>${w ? `<picture><source media="(min-width:821px)" srcset="~/assets/img/w-olive.webp">${live(b.tall, b.name, 'loading="lazy" data-wide="w-olive"')}</picture>` : live(b.tall, b.name)}<div><h2>${b.short || b.name}</h2><p>${b.line}</p><p class="say1">${b.say[0]}</p><span class="go">See products</span></div></a>`; }).join('')}</div></section>${extra}`);
-rangePage('fat-range-products', 'Fat range', 'Margarine, pure butter, butter blends, ghee and shortening, for bakeries, sweet makers and home kitchens.', fats);
-rangePage('oil-range-products', 'Oil range', 'Sunflower, corn, canola, soybean, palm olein and olive oils, from 250 ml bottles to 20-litre jerry cans.', oils, `
+<section class="wrap sec"><div class="range">${list.map((b, i) => { const w = list.length % 3 === 1 && i === list.length - 1 && b.wide === 'w-olive'; return `<a href="~/${b.slug}/"${w ? ' class="w"' : ''} style="--c:${b.bg};--i:${i % 3}" data-r>${w ? `<picture><source media="(min-width:821px)" srcset="~/assets/img/w-olive.webp">${live(b.tall, b.name, 'loading="lazy" data-wide="w-olive"')}</picture>` : tile(b.tall, b)}<div><h2>${b.short || b.name}</h2><p>${b.line}</p>${b.say ? `<p class="say1">${b.say[0]}</p>` : ''}<span class="go">See products</span></div></a>`; }).join('')}</div></section>${extra}`);
+const EXTRA = { oil: `
 <section class="bleed" data-p>${loop('wok', 'A chef tossing vegetables in a hot wok')}</section>
-<section class="wrap sec two"><h2 data-r>Cooking oil pack sizes</h2><div data-r>${table([['', '', '1.5 Ltr × 6', '', '', '2 years'], ['', '', '5 Ltr × 4', '', '', '2 years'], ['', '', '10 Ltr', '', '', '2 years'], ['', '', '15 kg', '', '', '2 years'], ['', '', '17 Ltr', '', '', '2 years']])}</div></section>`);
+<section class="wrap sec two"><h2 data-r>Cooking oil pack sizes</h2><div data-r>${table([['', '', '1.5 Ltr × 6', '', '', '2 years'], ['', '', '5 Ltr × 4', '', '', '2 years'], ['', '', '10 Ltr', '', '', '2 years'], ['', '', '15 kg', '', '', '2 years'], ['', '', '17 Ltr', '', '', '2 years']])}</div></section>` };
+for (const r of RANGES) rangePage(r.slug, r.title, r.lead, inRange(r.id), EXTRA[r.id]);
+
+/* ---------- every product, with a search and a button per range ---------- */
+const cards = listed.flatMap(b => b.items.map((i, k) => ({ b, i, k, r: RANGES.find(r => r.id === b.range) })));
+page('products', 'All products | United Flowers', 'Every United Flowers product in one place. Search by name, or choose a range.', `
+<section class="sunny"><div class="wrap head"><h1>All products</h1><p class="lead">Search by name, or choose a range.</p></div></section>
+<section class="wrap prods"><div class="tools"><input type="search" id="q" placeholder="Search products" aria-label="Search products" autocomplete="off"><div class="chips" role="group" aria-label="Ranges"><button data-range="" aria-pressed="true">All</button>${RANGES.map(r => `<button data-range="${r.id}" aria-pressed="false">${r.short}</button>`).join('')}</div><output id="found"></output></div>
+<div class="grid">${cards.map(({ b, i, k, r }) => { const nm = b.short || b.name, key = [i.title, b.name, nm, r.short, i.tag || '']; return `<a class="card" href="~/${b.slug}/#p${k + 1}" data-range="${r.id}" data-q="${esc([...key, ...key.filter(Boolean).map(t)].join(' '))}" style="--c:${b.bg}"><div class="pic">${itemPic(i, b, ' data-quiet')}</div><b>${i.title}</b><span class="of"><i>${nm}</i><i>${r.short}</i></span></a>`; }).join('')}</div><p class="none lead" hidden>No products match. Try another word.</p></section>`);
 
 /* ---------- brands ---------- */
 // portrait product photos sit beside the packaging table instead of being cropped to a banner
 const isSplit = b => b.range === 'oil' && b.rows && b.photo?.startsWith('p-');
 for (const b of brands) {
-  const sib = listed.filter(x => x.range === b.range && x.slug !== b.slug), rs = RANGES[b.range === 'fat' ? 0 : 1];
+  const sib = listed.filter(x => x.range === b.range && x.slug !== b.slug), rs = ranges.find(r => r.id === b.range);
   page(b.slug, `${b.name} | United Flowers`, b.line, `
-<section class="phero" style="--c:${b.bg}"><div class="wrap"><div><p class="crumb"><a href="~/${rs[0]}/">${rs[1]}</a></p><h1>${b.name}</h1><p class="lead">${b.line}</p><a class="btn" href="~/contact-us/">Ask for a quote</a></div>${img(b.cut, b.name, `fetchpriority="high" data-hop="big" data-bits="${bits[b.slug] || 'oil'}"`)}</div></section>
-<div class="wrap" style="--c:${b.bg}">${b.items.map(i => {
+<section class="phero" style="--c:${b.bg}"><div class="wrap"><div><p class="crumb"><a href="~/${rs.slug}/">${rs.menu}</a></p><h1>${b.name}</h1><p class="lead">${b.line}</p><a class="btn" href="~/contact-us/">Ask for a quote</a></div>${img(b.cut, b.name, `fetchpriority="high" data-hop="big" data-bits="${bits[b.slug] || 'oil'}"`)}</div></section>
+<div class="wrap" style="--c:${b.bg}">${b.items.map((i, k) => {
     const t = `${i.tag ? `<span class="tag">${i.tag}</span>` : ''}<h2>${i.title}</h2><p>${i.text}</p>${i.application ? `<h3>Application</h3><p>${i.application}</p>` : ''}${i.advantages ? `<h3>Advantages</h3><p>${i.advantages}</p>` : ''}${i.note ? `<h3>Butter blend range</h3><p>${i.note}</p>` : ''}${table(i.rows)}`;
-    return i.img ? `<section class="item"><div class="pic${i.cut ? ' c' : ''}" data-r="zoom">${live(i.img, i.title)}</div><div data-r>${t}</div></section>${i.video ? `</div><section class="bleed" data-p>${loop(i.video, i.video === 'ghee' ? 'Melted ghee being poured into a mixing bowl' : 'A knife curling a slice from a block of butter')}</section><div class="wrap" style="--c:${b.bg}">` : ''}` : `<section class="item solo" data-r>${t}</section>`;
+    return has(i.img) || has(i.pack) ? `<section class="item" id="p${k + 1}"><div class="pic${has(i.img) ? '' : ' sq'}" data-r="zoom">${itemPic(i, b)}</div><div data-r>${t}</div></section>${i.video ? `</div><section class="bleed" data-p>${loop(i.video, i.video === 'ghee' ? 'Melted ghee being poured into a mixing bowl' : 'A knife curling a slice from a block of butter')}</section><div class="wrap" style="--c:${b.bg}">` : ''}` : `<section class="item solo" id="p${k + 1}" data-r>${t}</section>`;
   }).join('')}</div>
 ${b.say ? `<section class="shout" style="--c:${b.bg}"><p data-r>${b.say[0]}</p></section>` : ''}
 ${isSplit(b) || b.items.at(-1).video ? '' : b.video ? `<section class="bleed" data-p>${loop(b.video, 'A chef tossing vegetables in a hot wok')}</section>` : b.photo ? `<section class="bleed" data-p>${img(b.photo, '')}</section>` : ''}
 ${isSplit(b) ? `<section class="split"><div class="ph" data-p>${img(b.photo, b.name + ' photographed for the catalogue')}</div><div class="tx"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></div></section>` : b.rows ? `<section class="wrap sec"><h2 data-r>Packaging</h2><div data-r>${table(b.rows)}</div></section>` : ''}
 ${b.wide ? `<section class="wide" data-r>${b.wide.startsWith('w-') ? live(b.wide, b.name + ' packs with their ingredients') : img(b.wide, b.name + ' packs with their ingredients')}</section>` : ''}
 ${b.yt ? `<section class="wrap" style="padding-block:clamp(60px,8vw,120px)"><div class="yt" style="background-image:url(~/assets/seq/pour-w-060.webp)"><button class="btn sun" data-id="${b.yt}">Play video from YouTube</button></div><p><a class="go" href="https://www.youtube.com/watch?v=${b.yt}">Watch on YouTube</a></p></section>` : ''}
-<section class="wrap sec"><h2 data-r>More from the ${b.range} range</h2><div class="more">${sib.map(x => `<a href="~/${x.slug}/" style="--c:${x.bg}">${img(x.cut, '', 'loading="lazy" data-hop')}<span>${x.name}</span></a>`).join('')}</div></section>`);
+${sib.length ? `<section class="wrap sec"><h2 data-r>${rs.more}</h2><div class="more">${sib.map(x => `<a href="~/${x.slug}/" style="--c:${x.bg}">${img(x.cut, '', 'loading="lazy" data-hop')}<span>${x.name}</span></a>`).join('')}</div></section>` : ''}`);
 }
 
 /* ---------- about ---------- */
@@ -221,17 +237,17 @@ page('about-story', 'Our story | United Flowers', 'United Flowers was establishe
 <h3 style="margin:1.6em 0 .6em">Quality management system</h3><p>The scope of United Flowers for Vegetable Oils Company Ltd, Jeddah, is the processing, filling and packing of edible oil and fats. The company:</p><p>a) needs to demonstrate its ability to consistently provide product that meets customer and applicable statutory and regulatory requirements;</p><p>b) aims to enhance customer satisfaction through the effective application of the system, including processes for continual improvement of the system and the assurance of conformity to customer and applicable statutory and regulatory requirements.</p><p>Note 1: As per the international standard, the term “product” only applies to a) product intended for, or required by, a customer; b) any intended output resulting from the product realisation processes.</p><p>Note 2: Statutory and regulatory requirements can be expressed as legal requirements.</p></div></section>`);
 
 /* ---------- catalogue, gallery, careers, contact ---------- */
-// catalogue pages with a scene that can move, by page number
-const MOVES = { 1: 'cover', 2: 'sprout', 8: 'fats', 10: 'unigold-sheet', 12: 'buttercup', 14: 'bakers', 16: 'hanan-ghee', 18: 'linda', 20: 'saba-ghee', 22: 'oils', 24: 'hanan-oil', 26: 'lamia', 28: 'zlight', 30: 'khlood', 32: 'nakhil', 34: 'uf-sunflower', 36: 'ghoson', ...Object.fromEntries(dishes.map((d, i) => [38 + i, 'd-' + d.id])), 46: 'own' };
+// from catalogue.mjs: the number of pages, and which carry a scene that can move
+const { count: PAGES, scenes: MOVES } = JSON.parse(readFileSync(new URL('./catalogue/pages.json', import.meta.url)));
 const lv = (n, front) => MOVES[n] ? `<div class="lv${front ? ' fr' : ''}" data-live="${MOVES[n]}" data-top="cat-${pg(n)}.webp"></div>` : '';
 const pdfMB = Math.round(readFileSync(new URL('assets/united-flowers-catalogue.pdf', OUT)).length / 1048576);
 const pg = n => String(n).padStart(2, '0');
-page('catalogue', 'Catalogue | United Flowers', 'Browse or download the 48-page United Flowers product catalogue, in English and Arabic.', `
-<section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All 48 pages of our products, in English and Arabic, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (${pdfMB} MB)</a></p></div></section>
-<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: 24 }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}">${lv(i * 2 + 1, true)}${lv(i * 2 + 2)}</div>`).join('')}</div>
+page('catalogue', 'Catalogue | United Flowers', 'Browse or download the United Flowers product catalogue, in English and Arabic.', `
+<section class="sunny"><div class="wrap head"><h1>Catalogue</h1><p class="lead">All ${PAGES} pages of our products, in English and Arabic, with item codes and packaging.</p><p style="margin-top:28px"><a class="btn" href="~/assets/united-flowers-catalogue.pdf" download>Download PDF (${pdfMB} MB)</a></p></div></section>
+<section class="sec clip"><div class="wrap"><div class="book" dir="ltr" role="group" aria-label="Catalogue flip book">${Array.from({ length: Math.ceil(PAGES / 2) }, (_, i) => `<div class="leaf"><img data-src="~/assets/cat/${pg(i * 2 + 1)}.webp" alt="Catalogue page ${i * 2 + 1}"><img data-src="~/assets/cat/${pg(i * 2 + 2)}.webp" alt="Catalogue page ${i * 2 + 2}">${lv(i * 2 + 1, true)}${lv(i * 2 + 2)}</div>`).join('')}</div>
 <p class="tip"><span class="m">Point at a product to bring it to life. Click a page to turn it.</span><span class="f">Tap a product to bring it to life. Swipe to turn the page.</span></p>
 <div class="ctl" dir="ltr"><button class="btn" id="pv">Previous</button><output id="pg" style="min-width:7em;text-align:center"></output><button class="btn" id="nx">Next</button></div></div>
-<div class="pages" dir="ltr">${Array.from({ length: 48 }, (_, i) => `<div><img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">${lv(i + 1)}</div>`).join('')}</div></section>`);
+<div class="pages" dir="ltr">${Array.from({ length: PAGES }, (_, i) => `<div><img src="~/assets/cat/${pg(i + 1)}.webp" alt="Catalogue page ${i + 1}" loading="lazy" width="900" height="1273">${lv(i + 1)}</div>`).join('')}</div></section>`);
 
 const photos = [['image2-1', 'Our stand under the exhibition hall lights'], ['image4', 'Group photo at the stand'], ['image3-1', 'Visitors gathered beside our products'], ['image1-1', 'A meeting at the stand'], ['image6', 'A group around the table at the stand'], ['image5', 'A group at the stand, below the United Flowers sign'], ['image2', 'Talking with visitors at the counter'], ['image3', 'At the reception desk'], ['image1', 'Five people at the front of the stand']];
 page('gallery', 'Gallery | United Flowers', 'Video and photos of United Flowers at the Riyadh exhibition.', `
@@ -251,10 +267,10 @@ page('contact-us', 'Contact us | United Flowers', `Contact United Flowers in Jed
 
 // one page for any address that no longer exists, in both languages; the host shows it from any folder
 write('en', '404', 'Page not found | United Flowers', 'This page is not on the United Flowers website.', `
-<section class="sunny"><div class="wrap head"><h1>Page not found</h1><p class="lead">This address is not on our website any more. Our products are all here.</p><p class="btns"><a class="btn" href="~/oil-range-products/">Oil range</a> <a class="btn" href="~/fat-range-products/">Fat range</a></p>
-<div lang="ar" style="margin-top:70px;text-align:right"><h2 style="letter-spacing:0;line-height:1.4">الصفحة غير موجودة</h2><p class="lead" style="margin-inline:0">هذا العنوان لم يعد موجودًا في موقعنا. جميع منتجاتنا هنا.</p><p class="btns"><a class="btn" href="~/ar/oil-range-products/">مجموعة الزيوت</a> <a class="btn" href="~/ar/fat-range-products/">مجموعة الدهون</a></p></div></div></section>`);
+<section class="sunny"><div class="wrap head"><h1>Page not found</h1><p class="lead">This address is not on our website any more. Our products are all here.</p><p class="btns"><a class="btn" href="~/products/">All products</a> <a class="btn" href="~/">Home</a></p>
+<div lang="ar" style="margin-top:70px;text-align:right"><h2 style="letter-spacing:0;line-height:1.4">الصفحة غير موجودة</h2><p class="lead" style="margin-inline:0">هذا العنوان لم يعد موجودًا في موقعنا. جميع منتجاتنا هنا.</p><p class="btns"><a class="btn" href="~/ar/products/">جميع المنتجات</a> <a class="btn" href="~/ar/">الرئيسية</a></p></div></div></section>`);
 
-const urls = ['', 'about-story', ...RANGES.map(r => r[0]), ...brands.map(b => b.slug), 'catalogue', 'careers', 'gallery', 'contact-us'];
+const urls = ['', 'about-story', 'products', ...RANGES.map(r => r.slug), ...brands.map(b => b.slug), 'catalogue', 'careers', 'gallery', 'contact-us'];
 writeFileSync(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.flatMap(u => ['', 'ar/'].map(l => `<url><loc>${SITE}${l}${u ? u + '/' : ''}</loc></url>`)).join('')}</urlset>\n`);
 writeFileSync(new URL('robots.txt', OUT), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 console.log(urls.length + ' pages built, in English and Arabic');

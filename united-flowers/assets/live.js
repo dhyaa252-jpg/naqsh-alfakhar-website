@@ -1,7 +1,7 @@
 /* Pictures that are alive. Each picture marked data-live is swapped, as it comes on screen, for the same scene in layers (backdrop,
    shadow, packs, food, flowers) and moved with springs: gently on its own, fully under a mouse or finger. Pieces near the pointer dodge it,
    and a touch bursts out whatever the scene is made of. Pictures marked data-hop are single cut-outs that hop and tilt.
-   Layers are fetched only as a picture comes near the screen. "Pause animations" in the footer stills everything. */
+   Layers are fetched only as a picture comes near the screen. "Animations off" in the display settings stills everything. */
 {
 const D=document,root=D.documentElement;
 if(!root.classList.contains('calm')){
@@ -101,10 +101,11 @@ const wire=(host,s,area=host,face=host)=>{
   /* a tapped link opens once the hop has been seen */
   const a=host.closest('a[href]');if(a)a.addEventListener('click',e=>{if(last_==='touch'&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey){e.preventDefault();setTimeout(()=>location.href=a.href,430)}});
   else area.addEventListener('pointerdown',e=>{if(!finger(e)&&e.button===0){s.move(e);s.poke(e)}});
-  if(s.live)alive.observe(host),living.set(host,s);
-  if(s.load)new IntersectionObserver((x,o)=>{if(x.at(-1).isIntersecting){o.disconnect();(window.requestIdleCallback||setTimeout)(()=>ready(s))}},{rootMargin:'200px'}).observe(host);
+  const quiet=s.im?.dataset.quiet!==undefined;/* in a long list, only the one pointed at wakes up */
+  if(s.live&&!quiet)alive.observe(host),living.set(host,s);
+  if(s.load&&!quiet)new IntersectionObserver((x,o)=>{if(x.at(-1).isIntersecting){o.disconnect();(window.requestIdleCallback||setTimeout)(()=>ready(s))}},{rootMargin:'200px'}).observe(host);
   /* no mouse to point with: products take turns coming alive as they scroll into view */
-  if(touchy&&!saver){let seen=false;new IntersectionObserver(x=>{const r=x.at(-1).intersectionRatio;if(r>=.55&&!seen&&!paused()){seen=true;const n=performance.now(),d=Math.max(180,turn-n);turn=n+d+380;setTimeout(()=>seen&&!s.held&&!s.hot&&play(s,3600),d)}else if(r<.15&&seen){seen=false;if(s.auto){stop(s);s.leave()}}},{threshold:[0,.15,.55,.7]}).observe(area)}
+  if(touchy&&!saver&&!quiet){let seen=false;new IntersectionObserver(x=>{const r=x.at(-1).intersectionRatio;if(r>=.55&&!seen&&!paused()){seen=true;const n=performance.now(),d=Math.max(180,turn-n);turn=n+d+380;setTimeout(()=>seen&&!s.held&&!s.hot&&play(s,3600),d)}else if(r<.15&&seen){seen=false;if(s.auto){stop(s);s.leave()}}},{threshold:[0,.15,.55,.7]}).observe(area)}
   area.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){s.enter();hot(true)}});area.addEventListener('focusout',()=>{s.leave();hot(false)})};
 D.querySelectorAll('img[data-live]').forEach(i=>{const h=i.closest('a,.pic')||i.parentNode;h.classList.add('is-live');wire(h,new Scene(h,i,i.dataset.wide&&innerWidth>820?i.dataset.wide:i.dataset.live))});
 D.querySelectorAll('img[data-hop]').forEach(i=>{const h=i.closest('.slide,.phero>.wrap,.more a')||i.parentNode;wire(h,new Hop(h,i),i.dataset.hop==='big'?i:h)});

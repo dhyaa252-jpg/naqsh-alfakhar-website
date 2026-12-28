@@ -11,16 +11,18 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../../assets/img/favicon.png?v=2db4e050">
 <link rel="preload" href="../../assets/fonts/readex-pro-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/site.css?v=c8d66f2c">
-<script>{const c=document.documentElement.classList;c.add('js');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)c.remove('calm')}</script>
+<link rel="stylesheet" href="../../assets/site.css?v=9e3b1bcf">
+<script>{const c=document.documentElement.classList,g=k=>{try{return localStorage.getItem(k)}catch{}},m=q=>matchMedia(q).matches,t=g('theme'),z=g('size');c.add('js');if(!m('(prefers-reduced-motion:reduce)'))c.remove('calm');if(t==='dark'||t!=='light'&&m('(prefers-color-scheme:dark)')){c.add('night');document.querySelector('meta[name=theme-color]').content='#10160d'}if(z&&z!=='1')c.add('size'+z);if(g('still'))c.add('paused')}</script>
 </head>
 <body>
 <a class="skip" href="#main">انتقل إلى المحتوى</a>
 <header class="top"><div class="wrap">
 <a class="logo" href="../"><img src="../../assets/img/logo.webp?v=810dd96f" width="640" height="172" alt="شركة الزهور المتحدة للزيوت النباتية المحدودة"></a>
 <button class="burger" aria-expanded="false" aria-controls="nav" aria-label="القائمة"><i></i></button>
-<nav class="nav" id="nav" aria-label="القائمة الرئيسية"><ul><li><a href="../">الرئيسية</a></li><li><a href="../about-story/">من نحن</a></li><li><details><summary>المنتجات</summary><ul><li><a href="../fat-range-products/" aria-current="page">منتجات الدهون</a></li><li><a href="../oil-range-products/">منتجات الزيوت</a></li></ul></details></li><li><a href="../catalogue/">الكتالوج</a></li><li><a href="../careers/">الوظائف</a></li><li><a href="../gallery/">معرض الصور</a></li><li><a href="../contact-us/">اتصل بنا</a></li></ul></nav>
+<nav class="nav" id="nav" aria-label="القائمة الرئيسية"><ul><li><a href="../">الرئيسية</a></li><li><a href="../about-story/">من نحن</a></li><li><details><summary>المنتجات</summary><div class="menu" style="--n:2"><a href="../fat-range-products/" aria-current="page"><img src="../../assets/img/n-unigold-sheet.webp?v=789ce99c" width="1080" height="1080" alt="" loading="lazy"><span>منتجات الدهون</span></a><a href="../oil-range-products/"><img src="../../assets/img/n-hanan-oil.webp?v=c1e84c22" width="1080" height="1080" alt="" loading="lazy"><span>منتجات الزيوت</span></a><a class="all" href="../products/"><span>جميع المنتجات</span></a></div></details></li><li><a href="../catalogue/">الكتالوج</a></li><li><a href="../careers/">الوظائف</a></li><li><a href="../gallery/">معرض الصور</a></li><li><a href="../contact-us/">اتصل بنا</a></li></ul></nav>
 <a class="lang" href="../../fat-range-products/" lang="en" hreflang="en">English</a>
+<div class="set"><button class="aa" id="aa" aria-expanded="false" aria-controls="panel" aria-label="إعدادات العرض"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
+<div class="panel" id="panel" role="group" aria-label="إعدادات العرض" hidden><p>المظهر</p><div class="seg" data-k="theme"><button data-v="light">فاتح</button><button data-v="dark">داكن</button><button data-v="auto">تلقائي</button></div><p>حجم الخط</p><div class="seg az" data-k="size"><button data-v="0" aria-label="خط صغير">أ</button><button data-v="1" aria-label="خط عادي">أ</button><button data-v="2" aria-label="خط كبير">أ</button><button data-v="3" aria-label="خط كبير جدًا">أ</button></div><p class="mv">الحركة</p><div class="seg mv" data-k="still"><button data-v="">تشغيل</button><button data-v="1">إيقاف</button></div></div></div>
 </div><span class="bar" aria-hidden="true"></span></header>
 <main id="main">
 
@@ -30,9 +32,9 @@
 <footer class="foot"><div class="wrap"><div class="g">
 <div><a class="logo" href="../"><img src="../../assets/img/logo.webp?v=810dd96f" width="640" height="172" alt="الصفحة الرئيسية للزهور المتحدة" style="width:auto"></a><p>كل ما يهمنا في الزهور المتحدة هو أن نقدّم لعملائنا منتجات صحية من الدهون والزيوت.</p><p lang="en">United Flowers for Vegetable Oils Co. Ltd.</p></div>
 <div><h2>الشركة</h2><ul><li><a href="../about-story/">من نحن</a></li><li><a href="../catalogue/">الكتالوج</a></li><li><a href="../careers/">الوظائف</a></li><li><a href="../gallery/">معرض الصور</a></li><li><a href="../contact-us/">اتصل بنا</a></li></ul></div>
-<div><h2>المنتجات</h2><ul><li><a href="../fat-range-products/">منتجات الدهون</a></li><li><a href="../oil-range-products/">منتجات الزيوت</a></li></ul></div>
+<div><h2>المنتجات</h2><ul><li><a href="../fat-range-products/">منتجات الدهون</a></li><li><a href="../oil-range-products/">منتجات الزيوت</a></li><li><a href="../products/">جميع المنتجات</a></li></ul></div>
 <div><h2>موقعنا</h2>شركة الزهور المتحدة للزيوت النباتية المحدودة<br>المدينة الصناعية بجدة، المرحلة الثالثة<br>5119، المحجر، وحدة رقم 1<br>جدة <bdi dir="ltr">22423 – 7990</bdi>، المملكة العربية السعودية<br><a href="tel:+966122682000"><bdi dir="ltr">+966-12-268 2000</bdi></a><br><a href="mailto:info@unitedflowers.biz">info@unitedflowers.biz</a></div>
-</div><p class="mo"><button id="still" type="button"><span class="a">إيقاف الحركة</span><span class="b">تشغيل الحركة</span></button></p><small>© <bdi dir="ltr">2024–2026</bdi> الزهور المتحدة. جميع الحقوق محفوظة.</small></div></footer>
-<script src="../../assets/site.js?v=e3d3e396" defer></script><script src="../../assets/live.js?v=d0872fba" defer></script>
+</div><small>© <bdi dir="ltr">2024–2026</bdi> الزهور المتحدة. جميع الحقوق محفوظة.</small></div></footer>
+<script src="../../assets/site.js?v=33b66adb" defer></script><script src="../../assets/live.js?v=3166cf8d" defer></script>
 </body>
 </html>
